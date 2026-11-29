@@ -66,18 +66,18 @@
             <h2 id="debt-composition-title">Komposisi sisa hutang</h2>
             <p class="sub">Distribusi saldo belum lunas berdasarkan kategori.</p>
             @php
-                $segments = $breakdown->filter(fn ($row) => $row->balance > 0)->values();
+                $segments = $breakdown->filter(fn($row) => $row->balance > 0)->values();
                 $chartTotal = $segments->sum('balance');
                 $palette = ['#7c3aed', '#0d9488', '#f59e0b', '#64748b', '#2563eb', '#db2777', '#16a34a', '#ea580c'];
                 $offset = 0;
                 $segments = $segments->map(function ($row, $index) use ($chartTotal, $palette, &$offset) {
-                    $percent = $row->balance / $chartTotal * 100;
+                    $percent = ($row->balance / $chartTotal) * 100;
                     $segment = [
                         'name' => $row->name,
                         'balance' => $row->balance,
                         'percent' => $percent,
                         'offset' => $offset,
-                        'color' => $palette[$index] ?? ('hsl(' . (($index * 137) % 360) . ', 65%, 43%)'),
+                        'color' => $palette[$index] ?? 'hsl(' . ($index * 137) % 360 . ', 65%, 43%)',
                         'label' => $percent < 0.01 ? '<0,01%' : number_format($percent, 2, ',', '.') . '%',
                     ];
                     $offset += $percent;
@@ -86,8 +86,7 @@
                 $categoryLabel = $segments->count() . ' kategori hutang';
             @endphp
             <div class="debt-donut-stage" data-donut-stage>
-                <svg class="debt-donut-svg" viewBox="0 0 280 280" role="img"
-                    aria-labelledby="debt-donut-svg-title">
+                <svg class="debt-donut-svg" viewBox="0 0 280 280" role="img" aria-labelledby="debt-donut-svg-title">
                     <title id="debt-donut-svg-title">Komposisi sisa hutang berdasarkan kategori</title>
                     <circle cx="140" cy="140" r="108" fill="none" stroke="#e2e8f0" stroke-width="38" />
                     @foreach ($segments as $index => $segment)
@@ -96,11 +95,10 @@
                             $gap = number_format(max(0, 100 - $segment['percent']), 12, '.', '');
                             $dashOffset = number_format(-$segment['offset'], 12, '.', '');
                         @endphp
-                        <circle class="debt-donut-segment" data-donut-segment="{{ $index }}"
-                            cx="140" cy="140" r="108" fill="none" pathLength="100"
-                            stroke="{{ $segment['color'] }}" stroke-width="38"
-                            stroke-dasharray="{{ $dash }} {{ $gap }}" stroke-dashoffset="{{ $dashOffset }}"
-                            transform="rotate(-90 140 140)">
+                        <circle class="debt-donut-segment" data-donut-segment="{{ $index }}" cx="140"
+                            cy="140" r="108" fill="none" pathLength="100" stroke="{{ $segment['color'] }}"
+                            stroke-width="38" stroke-dasharray="{{ $dash }} {{ $gap }}"
+                            stroke-dashoffset="{{ $dashOffset }}" transform="rotate(-90 140 140)">
                             <title>{{ $segment['name'] }}: @rupiah($segment['balance']) ({{ $segment['label'] }})</title>
                         </circle>
                     @endforeach
@@ -123,7 +121,8 @@
                             data-category="{{ $segment['name'] }}" data-amount="{{ $segment['balance'] }}"
                             data-share="{{ $segment['label'] }}" aria-pressed="false">
                             <span class="debt-donut-category">
-                                <span class="debt-donut-swatch" style="background-color: {{ $segment['color'] }}" aria-hidden="true"></span>
+                                <span class="debt-donut-swatch" style="background-color: {{ $segment['color'] }}"
+                                    aria-hidden="true"></span>
                                 <span>{{ $segment['name'] }}</span>
                             </span>
                             <span class="debt-donut-value">@rupiah($segment['balance'])</span>

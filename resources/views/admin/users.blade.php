@@ -10,10 +10,8 @@
     <details class="panel sheet" @if (old('name') || old('email')) open @endif>
         <summary>Tambah pengguna</summary>
         <form method="post" action="{{ route('admin.users.store') }}">@csrf<div class="duo">
-                <label>Nama<input name="name" required maxlength="100"
-                        value="{{ old('name') }}"></label>
-                <label>Email<input type="email" name="email" required maxlength="254"
-                        value="{{ old('email') }}"></label>
+                <label>Nama<input name="name" required maxlength="100" value="{{ old('name') }}"></label>
+                <label>Email<input type="email" name="email" required maxlength="254" value="{{ old('email') }}"></label>
             </div>
             <div><button class="btn primary">Buat akun User</button></div>
         </form>
@@ -26,8 +24,8 @@
             <table class="ledger">
                 <thead>
                     <tr><x-sort-heading column="name">Nama</x-sort-heading><x-sort-heading
-                            column="email">Email</x-sort-heading><x-sort-heading
-                            column="password_status">Status password</x-sort-heading>
+                            column="email">Email</x-sort-heading><x-sort-heading column="password_status">Status
+                            password</x-sort-heading>
                         <th>Aksi</th>
                     </tr>
                 </thead>

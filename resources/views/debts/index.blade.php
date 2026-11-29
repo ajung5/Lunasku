@@ -30,7 +30,8 @@
                         <x-sort-heading column="name">Master hutang</x-sort-heading>
                         <x-sort-heading column="channel">Sumber</x-sort-heading><x-sort-heading column="balance">Sisa
                             hutang</x-sort-heading><x-sort-heading column="paid_count">Cicilan
-                            lunas</x-sort-heading><x-sort-heading column="status">Status</x-sort-heading><th scope="col">Aksi</th>
+                            lunas</x-sort-heading><x-sort-heading column="status">Status</x-sort-heading>
+                        <th scope="col">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -45,7 +46,11 @@
                             <td><span
                                     class="pill {{ $d->remaining_count ? '' : 'done' }}">{{ $d->remaining_count ? 'Aktif' : 'Lunas' }}</span>
                             </td>
-                            <td>@include('debts.partials.actions', ['debt' => $d, 'paidCount' => (int) $d->paid_count, 'totalCount' => (int) $d->installments_count])</td>
+                            <td>@include('debts.partials.actions', [
+                                'debt' => $d,
+                                'paidCount' => (int) $d->paid_count,
+                                'totalCount' => (int) $d->installments_count,
+                            ])</td>
                         </tr>
                     @empty<tr>
                             <td colspan="6" class="empty">Tidak ada master hutang yang sesuai.</td>

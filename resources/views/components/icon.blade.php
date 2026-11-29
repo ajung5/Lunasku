@@ -21,8 +21,8 @@
         'lock' => 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
     ];
 @endphp
-<svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18"
-    fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
-    stroke-linejoin="round" aria-hidden="true" focusable="false">
+<svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none"
+    stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+    focusable="false">
     <path d="{{ $paths[$name] }}" />
 </svg>

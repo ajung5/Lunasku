@@ -120,3 +120,42 @@ document.querySelectorAll('[data-debt-donut]').forEach((chart) => {
     });
     render();
 });
+// Lunasku v1.3.0 debt lifecycle
+document.querySelectorAll('[data-lifecycle-confirm]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.lifecycleConfirm)) event.preventDefault();
+    });
+});
+
+document.querySelectorAll('[data-lifecycle-edit]').forEach((form) => {
+    const field = (name) => form.elements.namedItem(name);
+    const number = (name) => Number((field(name)?.value || '').replace(/\./g, ''));
+    const money = (value) => 'Rp' + value.toLocaleString('id-ID');
+    const schedule = form.querySelector('[data-lifecycle-schedule]');
+    const warning = form.querySelector('[data-edit-warning]');
+    const update = () => {
+        const rebuild = field('schedule_mode').value === 'rebuild' && !!schedule;
+        if (schedule) {
+            schedule.hidden = !rebuild;
+            schedule.querySelectorAll('input').forEach((input) => {
+                input.disabled = !rebuild;
+                input.required = rebuild;
+            });
+        }
+        const principal = number('principal');
+        const monthly = number('monthly_installment');
+        const count = number('count');
+        const total = rebuild ? monthly * count : Number(form.dataset.existingTotal);
+        const valid = Number.isSafeInteger(total) && total > 0 && total <= 999999999999 &&
+            (!rebuild || (monthly > 0 && Number.isInteger(count) && count >= 1 && count <= 360 && principal > 0)) &&
+            Number.isSafeInteger(principal) && principal >= 0 && principal <= total;
+        form.querySelector('[data-edit-total]').textContent = valid ? money(total) : '—';
+        form.querySelector('[data-edit-interest]').textContent = valid && principal > 0 ? money(total - principal) : 'Belum diketahui';
+        form.querySelector('[data-edit-rate]').textContent = valid && principal > 0 ? ((total - principal) / principal * 100).toLocaleString('id-ID', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '%' : 'Belum diketahui';
+        warning.hidden = valid;
+        warning.textContent = valid ? '' : 'Periksa nominal, plafond, dan tenor. Total cicilan tidak boleh lebih kecil dari plafond.';
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    update();
+});

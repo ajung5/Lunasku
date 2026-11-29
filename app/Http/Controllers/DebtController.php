@@ -6,6 +6,7 @@ use App\Models\Debt;
 use App\Models\Installment;
 use App\Models\Payment;
 use App\Services\Ledger;
+use App\Services\DebtLifecycle as Lifecycle;
 use App\Services\TableSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ class DebtController extends Controller
             'q' => 'nullable|string|max:120',
             'status' => 'nullable|in:aktif,lunas',
         ]);
-        $query = Debt::where('user_id', $request->user()->id)
+        $query = Debt::where('user_id', $request->user()->id)->whereNull('archived_at')
             ->withCount('installments')
             ->withCount(['installments as remaining_count' => fn($q) => $q->doesntHave('payment')])
             ->withCount(['installments as paid_count' => fn($q) => $q->has('payment')])
@@ -158,18 +159,22 @@ class DebtController extends Controller
 
     public function pay(Request $request, string $debt, string $installment)
     {
-        $record = Debt::where('user_id', $request->user()->id)->findOrFail($debt);
         $values = $request->validate([
             'paid_on' =>
                 'required|date_format:Y-m-d|after_or_equal:1900-01-01|before_or_equal:today',
         ]);
-        $created = DB::transaction(function () use ($record, $installment, $values) {
+        $created = DB::transaction(function () use ($request, $debt, $installment, $values) {
+            $record = Lifecycle::locked($request->user(), $debt);
+            Lifecycle::active($record);
             $item = $record->installments()->lockForUpdate()->findOrFail($installment);
-
-            return $item->payment()->firstOrCreate([], $values)->wasRecentlyCreated;
+            $payment = $item->payment()->firstOrCreate([], $values);
+            if ($payment->wasRecentlyCreated) {
+                Lifecycle::record($record, 'payment_created', null, Lifecycle::paymentState($item, $payment));
+            }
+            return $payment->wasRecentlyCreated;
         }, 3);
 
-        return to_route('debts.show', $record)->with(
+        return to_route('debts.show', $debt)->with(
             'status',
             $created ? 'Pembayaran tercatat.' : 'Cicilan ini sudah lunas.',
         );

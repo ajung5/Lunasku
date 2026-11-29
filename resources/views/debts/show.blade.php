@@ -8,7 +8,12 @@
             <h1>{{ $debt->name }}</h1>
             <p>{{ $debt->creditor }} · {{ $debt->channel }} · {{ $category }} · {{ $type }}
             </p><small class="mono">HTG-{{ $debt->id }}</small>
-        </div><span class="pill {{ $balance ? '' : 'done' }}">{{ $balance ? 'Aktif' : 'Lunas' }}</span>
+        </div>
+        <div class="lifecycle-actions">
+            <span class="pill {{ $balance ? '' : 'done' }}">{{ $debt->archived_at ? 'Diarsipkan' : ($balance ? 'Aktif' : 'Lunas') }}</span>
+            @include('debts.partials.actions', ['debt' => $debt, 'paidCount' => (int) $paidCount, 'totalCount' => (int) $totalCount])
+            <a class="btn" href="{{ route('debts.audit', ['debt' => $debt->id]) }}"><x-icon name="history" /> Audit</a>
+        </div>
     </div>
     @php
         $financingCost = $debt->principal === null ? null : (int) $debt->total - (int) $debt->principal;
@@ -73,6 +78,7 @@
                                 @if ($paidTab)
                                     {{ $row->paid_on->translatedFormat('j F Y') }}<span
                                         class="small mono">BYR-{{ $row->id }}</span>
+                                    @include('debts.partials.payment-actions', ['debt' => $debt, 'item' => $i, 'payment' => $row])
                                 @else<details>
                                         <summary>Catat bayar</summary>
                                         <form method="post"

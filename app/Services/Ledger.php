@@ -56,6 +56,8 @@ class Ledger
                 Installment::insert($batch);
             }
 
+            DebtLifecycle::record($debt, 'debt_created', null, DebtLifecycle::snapshot($debt, true));
+
             return $debt;
         });
     }

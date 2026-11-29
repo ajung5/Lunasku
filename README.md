@@ -1,6 +1,6 @@
 # Lunasaku
 
-Aplikasi Laravel untuk mencatat hutang online maupun offline, membentuk jadwal cicilan bulanan, dan menyimpan riwayat pembayaran pribadi. Versi **1.2.0** menggunakan Blade dan Tailwind CSS 4.1.18 yang dikompilasi lokal. Panduan pembaruan tersedia di [UPGRADE_v1.1.0.md](UPGRADE_v1.1.0.md). Untuk membangun ulang tampilan, gunakan Node.js 20+ lalu jalankan `npm ci && npm run build`.
+Aplikasi Laravel untuk mencatat hutang online maupun offline, membentuk jadwal cicilan bulanan, dan menyimpan riwayat pembayaran pribadi. Versi **1.3.0** menggunakan Blade dan Tailwind CSS 4.1.18 yang dikompilasi lokal. Panduan pembaruan tersedia di [UPGRADE_v1.1.0.md](UPGRADE_v1.1.0.md). Untuk membangun ulang tampilan, gunakan Node.js 20+ lalu jalankan `npm ci && npm run build`.
 
 ## Jalankan di macOS atau Linux
 
@@ -46,7 +46,7 @@ Akun Admin tambahan dibuat dari terminal server melalui `php artisan lunasaku:ad
 
 ## Versi dan footer
 
-Footer ditampilkan oleh layout global pada halaman masuk, ganti password, dashboard, dan halaman kerja kedua peran. Nilainya berasal dari `config('app.version')`. Atur `APP_NAME=Lunasku` dan `APP_VERSION=1.2.0` di `.env` (isi dengan angka versi, tanpa awalan v). Setelah mengubah versi pada server dengan cache konfigurasi, jalankan `php artisan config:cache`.
+Footer ditampilkan oleh layout global pada halaman masuk, ganti password, dashboard, dan halaman kerja kedua peran. Nilainya berasal dari `config('app.version')`. Atur `APP_NAME=Lunasku` dan `APP_VERSION=1.3.0` di `.env` (isi dengan angka versi, tanpa awalan v). Setelah mengubah versi pada server dengan cache konfigurasi, jalankan `php artisan config:cache`.
 
 ## Upgrade ke 1.2.0
 
@@ -73,3 +73,12 @@ Pengujian memakai SQLite di memori. Cakupan meliputi kepemilikan hutang, laranga
 ## Konfigurasi server
 
 Arahkan document root ke `public/`, gunakan HTTPS, lalu atur `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, dan `SESSION_SECURE_COOKIE=true`. Direktori `storage/` dan `bootstrap/cache/` memerlukan akses tulis. Simpan APP_KEY dan database secara persisten. Proyek menggunakan SQLite secara bawaan. Jika memilih MySQL, aktifkan PDO MySQL dan atur DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, dan DB_PASSWORD sebelum migrasi. Pengujian paket ini menggunakan SQLite.
+
+## Debt Lifecycle Management (v1.3.0)
+
+- Edit informasi umum kapan saja selama hutang tidak diarsipkan. Jika belum ada pembayaran, nominal cicilan, tenor, dan jatuh tempo dapat diubah; jadwal hanya dibuat ulang jika berubah. Plafond lama yang tidak diketahui boleh tetap kosong.
+- Setelah pembayaran dicatat, jadwal dikunci. Koreksi plafond memerlukan alasan dan tidak mengubah nominal pembayaran. Koreksi tanggal bayar dan pembatalan pencatatan memerlukan alasan; pembatalan mengembalikan cicilan ke belum lunas.
+- Hutang tanpa pembayaran aktif dapat dipindah ke tempat sampah dan dipulihkan. Penghapusan permanen hanya dari tempat sampah dengan alasan dan konfirmasi HAPUS. Catatan audit tetap disimpan.
+- Arsip hanya untuk hutang lunas. Hutang arsip tetap masuk statistik pembayaran dan riwayat, tetapi tidak muncul dalam master utama. Pulihkan dari arsip sebelum koreksi.
+- Audit trail mencatat perubahan sejak v1.3.0, termasuk keadaan sebelum/sesudah dan alasan. Audit ini tidak mencatat tindakan historis sebelum pemasangan, dan bukan penyimpanan WORM/tamper-proof.
+- Backup database sebelum upgrade; jalankan `npm run build`, `php artisan config:clear`, `php artisan view:clear`, `php artisan test`, lalu `php artisan migrate`. Sesuaikan APP_VERSION di .env secara manual. Rollback migration lifecycle memerlukan pemulihan backup database.

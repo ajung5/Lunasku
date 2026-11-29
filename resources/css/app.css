@@ -411,3 +411,21 @@
         .debt-donut-head, .debt-donut-row, .debt-donut-total { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
     }
 }
+/* Lunasku v1.3.0 debt lifecycle */
+@layer components {
+    .lifecycle-actions { @apply flex flex-wrap items-center justify-end gap-2; }
+    .lifecycle-actions form { @apply m-0; }
+    .lifecycle-icon { @apply size-9 p-0; }
+    .lifecycle-danger { @apply border-red-200 text-red-700 hover:bg-red-50; }
+    .lifecycle-note { @apply rounded-lg border border-amber-200 bg-amber-50 text-amber-900 p-3 mt-4; }
+    .lifecycle-note p { @apply mt-1 text-xs; }
+    .lifecycle-check { @apply flex-row items-center gap-2; }
+    .lifecycle-check input { @apply size-4 shrink-0; }
+    .lifecycle-payment { @apply min-w-56 max-w-80 whitespace-normal; }
+    .lifecycle-payment form { @apply gap-3; }
+    .lifecycle-audit { @apply min-w-48 max-w-lg whitespace-normal; }
+    .lifecycle-audit pre { @apply text-xs font-mono bg-slate-50 p-2 my-2 rounded overflow-auto max-h-72 whitespace-pre-wrap break-all; }
+    textarea { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal text-slate-800; }
+    textarea:focus-visible { @apply outline-2 outline-offset-2 outline-violet-500; }
+    [data-lifecycle-schedule][hidden], [data-edit-warning][hidden] { display: none; }
+}

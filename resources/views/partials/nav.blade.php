@@ -12,7 +12,7 @@
 @endphp
 <span class="navlabel">Ruang kerja</span>
 @foreach ($menu as [$route, $label, $icon])
-    <a class="navlink {{ request()->routeIs($route) || ($route === 'debts.index' && request()->routeIs('debts.*')) ? 'active' : '' }}"
+    <a class="navlink {{ request()->routeIs($route) || ($route === 'debts.index' && request()->routeIs('debts.create', 'debts.show', 'debts.edit', 'debts.delete.confirm')) ? 'active' : '' }}"
         href="{{ route($route) }}"><x-icon :name="$icon" />{{ $label }}</a>
 @endforeach
 <span class="navlabel">Referensi</span>
@@ -20,3 +20,9 @@
     <a class="navlink {{ request()->route('kind') === $kind ? 'active' : '' }}"
         href="{{ route('catalog', $kind) }}"><x-icon :name="$kind === 'kategori' ? 'tag' : 'types'" />{{ $label }}</a>
 @endforeach
+@if (auth()->user()->role === 'user')
+    <span class="navlabel">Pengelolaan data</span>
+    @foreach (['debts.archive' => ['Arsip hutang', 'archive'], 'debts.trash' => ['Tempat sampah', 'trash'], 'debts.audit' => ['Riwayat perubahan', 'history']] as $route => [$label, $icon])
+        <a class="navlink {{ request()->routeIs($route) ? 'active' : '' }}" href="{{ route($route) }}"><x-icon :name="$icon" />{{ $label }}</a>
+    @endforeach
+@endif

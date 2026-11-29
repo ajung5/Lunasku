@@ -32,7 +32,8 @@
                             <td class="num">@rupiah($i->amount)</td>
                             @if ($paid)
                                 <td>{{ $r->paid_on->translatedFormat('j F Y') }}<span
-                                        class="small mono">BYR-{{ $r->id }}</span></td>
+                                        class="small mono">BYR-{{ $r->id }}</span>
+                                    @include('debts.partials.payment-actions', ['debt' => $i->debt, 'item' => $i, 'payment' => $r])</td>
                             @endif
                         </tr>
                     @empty<tr>

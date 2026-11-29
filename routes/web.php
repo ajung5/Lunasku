@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DebtController;
+use App\Http\Controllers\DebtLifecycleController;
 use App\Http\Middleware\CurrentSession;
 use App\Http\Middleware\Role;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +51,20 @@ Route::middleware(['auth', CurrentSession::class])->group(function () {
         Route::get('/hutang', [DebtController::class, 'index'])->name('debts.index');
         Route::get('/hutang/tambah', [DebtController::class, 'create'])->name('debts.create');
         Route::post('/hutang', [DebtController::class, 'store'])->name('debts.store');
+        Route::get('/hutang/arsip', [DebtLifecycleController::class, 'archiveList'])->name('debts.archive');
+        Route::get('/hutang/tempat-sampah', [DebtLifecycleController::class, 'trash'])->name('debts.trash');
+        Route::get('/hutang/audit', [DebtLifecycleController::class, 'audit'])->name('debts.audit');
+        Route::get('/hutang/{debt}/edit', [DebtLifecycleController::class, 'edit'])->name('debts.edit');
+        Route::put('/hutang/{debt}', [DebtLifecycleController::class, 'update'])->name('debts.update');
+        Route::get('/hutang/{debt}/hapus', [DebtLifecycleController::class, 'deleteConfirm'])->name('debts.delete.confirm');
+        Route::delete('/hutang/{debt}', [DebtLifecycleController::class, 'destroy'])->name('debts.destroy');
+        Route::patch('/hutang/{debt}/pulihkan', [DebtLifecycleController::class, 'restore'])->name('debts.restore');
+        Route::get('/hutang/{debt}/hapus-permanen', [DebtLifecycleController::class, 'purgeConfirm'])->name('debts.purge.confirm');
+        Route::delete('/hutang/{debt}/hapus-permanen', [DebtLifecycleController::class, 'forceDelete'])->name('debts.purge');
+        Route::patch('/hutang/{debt}/arsip', [DebtLifecycleController::class, 'archive'])->name('debts.archive.store');
+        Route::patch('/hutang/{debt}/keluar-arsip', [DebtLifecycleController::class, 'unarchive'])->name('debts.unarchive');
+        Route::patch('/hutang/{debt}/cicilan/{installment}/bayar/{payment}', [DebtLifecycleController::class, 'correctPayment'])->name('payments.correct');
+        Route::delete('/hutang/{debt}/cicilan/{installment}/bayar/{payment}', [DebtLifecycleController::class, 'cancelPayment'])->name('payments.cancel');
         Route::get('/hutang/{debt}', [DebtController::class, 'show'])->name('debts.show');
         Route::post('/hutang/{debt}/cicilan/{installment}/bayar', [
             DebtController::class,

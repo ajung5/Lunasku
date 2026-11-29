@@ -36,7 +36,8 @@ class DashboardController extends Controller
             ],
             default => [$anchor->startOfMonth(), $anchor->endOfMonth()],
         };
-        $expense = Installment::whereHas(
+        // Keep archived debts in historical expenses; the Debt global scope excludes trash.
+        $expenseByPlatform = Installment::whereHas(
             'debt',
             fn($q) => $q->where('user_id', $request->user()->id),
         )
@@ -46,7 +47,16 @@ class DashboardController extends Controller
                     ->whereDate('paid_on', '>=', $from->toDateString())
                     ->whereDate('paid_on', '<=', $to->toDateString()),
             )
-            ->sum('amount');
+            ->join('debts', 'debts.id', '=', 'installments.debt_id')
+            ->leftJoin('creditors', 'creditors.id', '=', 'debts.creditor_id')
+            ->selectRaw('debts.creditor_id, COALESCE(creditors.name, debts.creditor) as platform, SUM(installments.amount) as amount, COUNT(*) as payment_count')
+            ->groupBy('debts.creditor_id')
+            ->groupByRaw('COALESCE(creditors.name, debts.creditor)')
+            ->orderByDesc('amount')
+            ->orderBy('platform')
+            ->orderBy('debts.creditor_id')
+            ->get();
+        $expense = $expenseByPlatform->sum('amount');
         $items = Installment::whereHas(
             'debt',
             fn($q) => $q->where('user_id', $request->user()->id),
@@ -63,6 +73,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'expense' => $expense,
+            'expenseByPlatform' => $expenseByPlatform,
             'period' => $period,
             'anchor' => $anchor,
             'from' => $from,

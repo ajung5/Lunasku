@@ -21,9 +21,7 @@
         <label>Sampai (custom)<input name="to" type="date" value="{{ $to->toDateString() }}"></label>
         <button class="btn primary">Terapkan</button>
     </form>
-    <section class="panel expense-panel"><span>Pengeluaran pembayaran hutang</span><strong
-            class="metric">@rupiah($expense)</strong><span>{{ $from->translatedFormat('j F Y') }} —
-            {{ $to->translatedFormat('j F Y') }}</span></section>
+    @include('partials.expense-platform')
     <section class="stats">
         <div class="card hero">
             <div class="cardtop"><span class="square"><x-icon name="wallet" /></span>Total sisa hutang

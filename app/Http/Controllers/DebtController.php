@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Debt;
+use App\Models\Installment;
+use App\Models\Payment;
+use App\Services\Ledger;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class DebtController extends Controller
+{
+    public function index(Request $request)
+    {
+        $filters = $request->validate(['q' => 'nullable|string|max:120', 'status' => 'nullable|in:aktif,lunas']);
+        $query = Debt::where('user_id', $request->user()->id)
+            ->withCount('installments')
+            ->withCount(['installments as remaining_count' => fn ($q) => $q->doesntHave('payment')])
+            ->withSum(['installments as balance' => fn ($q) => $q->doesntHave('payment')], 'amount');
+        $needle = trim($filters['q'] ?? '');
+        if ($needle !== '') {
+            $query->where(fn ($q) => $q->where('name', 'like', "%$needle%")->orWhere('creditor', 'like', "%$needle%")->orWhere('id', str_starts_with(strtoupper($needle), 'HTG-') ? substr($needle, 4) : $needle));
+        }
+        if ($status = $filters['status'] ?? null) {
+            $outstanding = fn ($q) => $q->doesntHave('payment');
+            $status === 'aktif' ? $query->whereHas('installments', $outstanding) : $query->whereDoesntHave('installments', $outstanding);
+        }
+
+        return view('debts.index', ['debts' => $query->latest('id')->paginate(20)->withQueryString()]);
+    }
+
+    public function create()
+    {
+        return view('debts.create', [
+            'categories' => DB::table('categories')->orderBy('name')->get(),
+            'types' => DB::table('debt_types')->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(Request $request, Ledger $ledger)
+    {
+        $values = $request->validate([
+            'name' => 'required|string|max:100', 'creditor' => 'required|string|max:120',
+            'channel' => 'required|in:Online,Offline', 'category_id' => 'required|integer|exists:categories,id',
+            'debt_type_id' => 'required|integer|exists:debt_types,id', 'count' => 'required|integer|min:1|max:360',
+            'total' => 'required|integer|min:1|max:999999999999|gte:count',
+            'first_due' => 'required|date_format:Y-m-d|after_or_equal:1900-01-01|before_or_equal:9900-12-31',
+        ]);
+        $debt = $ledger->create($request->user(), $values);
+
+        return to_route('debts.show', $debt)->with('status', 'Hutang dan jadwal cicilan tersimpan.');
+    }
+
+    public function show(Request $request, string $debt)
+    {
+        $record = Debt::where('user_id', $request->user()->id)->findOrFail($debt);
+        $open = $record->installments()->doesntHave('payment')->orderBy('number');
+        $history = Payment::whereHas('installment', fn ($q) => $q->where('debt_id', $record->id))
+            ->with('installment')->orderByDesc('paid_on')->orderByDesc('id');
+        $paidTab = $request->query('tab') === 'riwayat';
+
+        return view('debts.show', [
+            'debt' => $record, 'balance' => (clone $open)->sum('amount'),
+            'category' => DB::table('categories')->where('id', $record->category_id)->value('name'),
+            'type' => DB::table('debt_types')->where('id', $record->debt_type_id)->value('name'),
+            'paidCount' => (clone $history)->count(), 'totalCount' => $record->installments()->count(),
+            'latest' => (clone $history)->first(), 'paidTab' => $paidTab,
+            'rows' => ($paidTab ? $history : $open)->paginate(20)->withQueryString(),
+        ]);
+    }
+
+    public function pay(Request $request, string $debt, string $installment)
+    {
+        $record = Debt::where('user_id', $request->user()->id)->findOrFail($debt);
+        $values = $request->validate(['paid_on' => 'required|date_format:Y-m-d|after_or_equal:1900-01-01|before_or_equal:today']);
+        $created = DB::transaction(function () use ($record, $installment, $values) {
+            $item = $record->installments()->lockForUpdate()->findOrFail($installment);
+
+            return $item->payment()->firstOrCreate([], $values)->wasRecentlyCreated;
+        }, 3);
+
+        return to_route('debts.show', $record)->with('status', $created ? 'Pembayaran tercatat.' : 'Cicilan ini sudah lunas.');
+    }
+
+    public function schedule(Request $request)
+    {
+        $rows = Installment::whereHas('debt', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->doesntHave('payment')->with('debt')->orderBy('due_on')->orderBy('id')->paginate(25);
+
+        return view('debts.activity', ['rows' => $rows, 'paid' => false]);
+    }
+
+    public function history(Request $request)
+    {
+        $rows = Payment::whereHas('installment.debt', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->with('installment.debt')->orderByDesc('paid_on')->orderByDesc('id')->paginate(25);
+
+        return view('debts.activity', ['rows' => $rows, 'paid' => true]);
+    }
+}

@@ -4,6 +4,13 @@
     $start = max(1, min($current - 2, $last - 4));
     $end = min($last, $start + 4);
     $pages = array_values(array_unique(array_merge([1], range($start, $end), [$last])));
+
+    $pageRange = sprintf(
+        '%d–%d dari %d',
+        $items->firstItem() ?? 0,
+        $items->lastItem() ?? 0,
+        $items->total(),
+    );
 @endphp
 <div class="pager">
     <div class="pager-info">
@@ -23,8 +30,7 @@
             </label>
             <button class="btn" data-page-apply>Terapkan</button>
         </form>
-        <span class="pager-range">{{ $items->firstItem() ?? 0 }}–{{ $items->lastItem() ?? 0 }} dari
-            {{ $items->total() }}</span>
+        <span class="pager-range">{{ $pageRange }}</span>
     </div>
     <nav class="page-list" aria-label="Halaman data">
         @if ($items->onFirstPage())

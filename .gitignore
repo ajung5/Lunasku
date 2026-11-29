@@ -25,3 +25,11 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/vendor/
+/node_modules/
+/storage/
+/bootstrap/cache/
+/public/build/
+/public/assets/app.css
+*.min.css
+*.min.js

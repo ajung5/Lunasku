@@ -13,14 +13,19 @@ class AuthController extends Controller
 {
     public function login(Request $request)
     {
-        $input = $request->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:255']);
+        $input = $request->validate([
+            'email' => 'required|email|max:254',
+            'password' => 'required|string|max:255',
+        ]);
         $input['email'] = strtolower($input['email']);
-        if (! Auth::attempt($input)) {
+        if (!Auth::attempt($input)) {
             throw ValidationException::withMessages(['email' => 'Email atau password salah.']);
         }
         if (Auth::user()->temporary_until?->isPast()) {
             Auth::logout();
-            throw ValidationException::withMessages(['email' => 'Password sementara kedaluwarsa. Hubungi Admin.']);
+            throw ValidationException::withMessages([
+                'email' => 'Password sementara kedaluwarsa. Hubungi Admin.',
+            ]);
         }
         $request->session()->regenerate();
         $request->session()->put('auth_version', (int) $request->user()->auth_version);
@@ -33,9 +38,18 @@ class AuthController extends Controller
         $values = $request->validate(['password' => 'required|string|min:12|max:64|confirmed']);
         DB::transaction(function () use ($request, $values) {
             $user = User::lockForUpdate()->findOrFail($request->user()->id);
-            abort_unless($user->temporary_until?->isFuture() && (int) $user->auth_version === $request->session()->get('auth_version'), 403);
-            if (strlen($values['password']) > 72 || Hash::check($values['password'], $user->password)) {
-                throw ValidationException::withMessages(['password' => 'Pilih password baru yang berbeda, maksimal 72 byte.']);
+            abort_unless(
+                $user->temporary_until?->isFuture() &&
+                    (int) $user->auth_version === $request->session()->get('auth_version'),
+                403,
+            );
+            if (
+                strlen($values['password']) > 72 ||
+                Hash::check($values['password'], $user->password)
+            ) {
+                throw ValidationException::withMessages([
+                    'password' => 'Pilih password baru yang berbeda, maksimal 72 byte.',
+                ]);
             }
             $user->password = $values['password'];
             $user->temporary_until = null;

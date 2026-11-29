@@ -12,28 +12,49 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/dashboard');
 Route::middleware('guest')->group(function () {
     Route::view('/masuk', 'auth.login')->name('login');
-    Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
+    Route::post('/masuk', [AuthController::class, 'login'])
+        ->middleware('throttle:login')
+        ->name('login.store');
 });
 Route::middleware(['auth', CurrentSession::class])->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/password', fn () => auth()->user()->temporary_until ? view('auth.password') : to_route('dashboard'))->name('password.edit');
+    Route::get(
+        '/password',
+        fn() => auth()->user()->temporary_until ? view('auth.password') : to_route('dashboard'),
+    )->name('password.edit');
     Route::post('/password', [AuthController::class, 'change'])->name('password.update');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/referensi/{kind}', [CatalogController::class, 'index'])->whereIn('kind', ['kategori', 'jenis', 'pemberi'])->name('catalog');
-    Route::middleware(Role::class.':admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/pengguna', [AccountsController::class, 'index'])->name('users');
-        Route::post('/pengguna', [AccountsController::class, 'store'])->name('users.store');
-        Route::post('/pengguna/{account}/reset', [AccountsController::class, 'reset'])->name('users.reset');
-        Route::get('/password-sementara', [AccountsController::class, 'credentials'])->name('credentials');
-        Route::post('/referensi/{kind}', [CatalogController::class, 'store'])->whereIn('kind', ['kategori', 'jenis', 'pemberi'])->name('catalog.store');
-    });
-    Route::middleware(Role::class.':user')->group(function () {
-        Route::post('/referensi/{kind}', [CatalogController::class, 'store'])->whereIn('kind', ['kategori','jenis','pemberi'])->name('catalog.store');
+    Route::get('/referensi/{kind}', [CatalogController::class, 'index'])
+        ->whereIn('kind', ['kategori', 'jenis', 'pemberi'])
+        ->name('catalog');
+    Route::middleware(Role::class . ':admin')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::get('/pengguna', [AccountsController::class, 'index'])->name('users');
+            Route::post('/pengguna', [AccountsController::class, 'store'])->name('users.store');
+            Route::post('/pengguna/{account}/reset', [AccountsController::class, 'reset'])->name(
+                'users.reset',
+            );
+            Route::get('/password-sementara', [AccountsController::class, 'credentials'])->name(
+                'credentials',
+            );
+            Route::post('/referensi/{kind}', [CatalogController::class, 'store'])
+                ->whereIn('kind', ['kategori', 'jenis', 'pemberi'])
+                ->name('catalog.store');
+        });
+    Route::middleware(Role::class . ':user')->group(function () {
+        Route::post('/referensi/{kind}', [CatalogController::class, 'store'])
+            ->whereIn('kind', ['kategori', 'jenis', 'pemberi'])
+            ->name('catalog.store');
         Route::get('/hutang', [DebtController::class, 'index'])->name('debts.index');
         Route::get('/hutang/tambah', [DebtController::class, 'create'])->name('debts.create');
         Route::post('/hutang', [DebtController::class, 'store'])->name('debts.store');
         Route::get('/hutang/{debt}', [DebtController::class, 'show'])->name('debts.show');
-        Route::post('/hutang/{debt}/cicilan/{installment}/bayar', [DebtController::class, 'pay'])->name('payments.store');
+        Route::post('/hutang/{debt}/cicilan/{installment}/bayar', [
+            DebtController::class,
+            'pay',
+        ])->name('payments.store');
         Route::get('/jadwal', [DebtController::class, 'schedule'])->name('schedule');
         Route::get('/pembayaran', [DebtController::class, 'history'])->name('history');
     });

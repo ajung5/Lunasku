@@ -1,5 +1,13 @@
 {
   "private": true,
-  "scripts": {"build": "tailwindcss -i resources/css/app.css -o public/assets/app.css --minify"},
-  "devDependencies": {"tailwindcss": "4.1.18", "@tailwindcss/cli": "4.1.18"}
+  "scripts": {
+    "build": "tailwindcss -i resources/css/app.css -o public/assets/app.css --minify"
+  },
+  "devDependencies": {
+    "@prettier/plugin-php": "^0.26.0",
+    "@shufo/prettier-plugin-blade": "^1.16.3",
+    "@tailwindcss/cli": "4.1.18",
+    "prettier": "^3.10.1",
+    "tailwindcss": "4.1.18"
+  }
 }

@@ -27,27 +27,55 @@ class DashboardController extends Controller
         ]);
         $period = $filters['period'] ?? 'bulanan';
         $anchor = \Carbon\CarbonImmutable::parse($filters['date'] ?? today());
-        [$from,$to] = match ($period) {
-            'harian' => [$anchor,$anchor],
-            'tahunan' => [$anchor->startOfYear(),$anchor->endOfYear()],
-            'custom' => [\Carbon\CarbonImmutable::parse($filters['from']),\Carbon\CarbonImmutable::parse($filters['to'])],
-            default => [$anchor->startOfMonth(),$anchor->endOfMonth()],
+        [$from, $to] = match ($period) {
+            'harian' => [$anchor, $anchor],
+            'tahunan' => [$anchor->startOfYear(), $anchor->endOfYear()],
+            'custom' => [
+                \Carbon\CarbonImmutable::parse($filters['from']),
+                \Carbon\CarbonImmutable::parse($filters['to']),
+            ],
+            default => [$anchor->startOfMonth(), $anchor->endOfMonth()],
         };
-        $expense = Installment::whereHas('debt', fn ($q) => $q->where('user_id',$request->user()->id))
-            ->whereHas('payment', fn ($q) => $q->whereDate('paid_on','>=',$from->toDateString())->whereDate('paid_on','<=',$to->toDateString()))->sum('amount');
-        $items = Installment::whereHas('debt', fn ($q) => $q->where('user_id', $request->user()->id));
+        $expense = Installment::whereHas(
+            'debt',
+            fn($q) => $q->where('user_id', $request->user()->id),
+        )
+            ->whereHas(
+                'payment',
+                fn($q) => $q
+                    ->whereDate('paid_on', '>=', $from->toDateString())
+                    ->whereDate('paid_on', '<=', $to->toDateString()),
+            )
+            ->sum('amount');
+        $items = Installment::whereHas(
+            'debt',
+            fn($q) => $q->where('user_id', $request->user()->id),
+        );
         $open = (clone $items)->doesntHave('payment');
         $paid = (clone $items)->has('payment');
-        $breakdown = (clone $open)->join('debts', 'debts.id', '=', 'installments.debt_id')
+        $breakdown = (clone $open)
+            ->join('debts', 'debts.id', '=', 'installments.debt_id')
             ->join('categories', 'categories.id', '=', 'debts.category_id')
-            ->groupBy('categories.id', 'categories.name')->selectRaw('categories.name, sum(installments.amount) as balance')
-            ->orderByDesc('balance')->get();
+            ->groupBy('categories.id', 'categories.name')
+            ->selectRaw('categories.name, sum(installments.amount) as balance')
+            ->orderByDesc('balance')
+            ->get();
 
         return view('dashboard', [
-            'expense'=>$expense, 'period'=>$period, 'anchor'=>$anchor, 'from'=>$from, 'to'=>$to,
-            'balance' => (clone $open)->sum('amount'), 'paid' => $paid->sum('amount'),
+            'expense' => $expense,
+            'period' => $period,
+            'anchor' => $anchor,
+            'from' => $from,
+            'to' => $to,
+            'balance' => (clone $open)->sum('amount'),
+            'paid' => $paid->sum('amount'),
             'activeCount' => (clone $open)->distinct()->count('debt_id'),
-            'monthly' => (clone $open)->whereBetween('due_on', [today()->startOfMonth()->toDateString(), today()->endOfMonth()->toDateString()])->sum('amount'),
+            'monthly' => (clone $open)
+                ->whereBetween('due_on', [
+                    today()->startOfMonth()->toDateString(),
+                    today()->endOfMonth()->toDateString(),
+                ])
+                ->sum('amount'),
             'upcoming' => $open->with('debt')->orderBy('due_on')->orderBy('id')->limit(3)->get(),
             'breakdown' => $breakdown,
         ]);

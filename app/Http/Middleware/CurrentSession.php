@@ -11,14 +11,19 @@ class CurrentSession
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
-        if ($request->session()->get('auth_version') !== (int) $user->auth_version || $user->temporary_until?->isPast()) {
+        if (
+            $request->session()->get('auth_version') !== (int) $user->auth_version ||
+            $user->temporary_until?->isPast()
+        ) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => 'Sesi berakhir. Silakan masuk kembali.']);
+            return redirect()
+                ->route('login')
+                ->withErrors(['email' => 'Sesi berakhir. Silakan masuk kembali.']);
         }
-        if ($user->temporary_until && ! $request->routeIs('password.*', 'logout')) {
+        if ($user->temporary_until && !$request->routeIs('password.*', 'logout')) {
             return redirect()->route('password.edit');
         }
 

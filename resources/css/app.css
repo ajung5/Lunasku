@@ -240,7 +240,8 @@
     .sort-link {
         @apply inline-flex items-center gap-2 text-inherit hover:text-violet-700;
     }
-    .sort-link.is-active, .sort-selected {
+    .sort-link.is-active,
+    .sort-selected {
         @apply text-violet-700;
     }
     .sort-muted {

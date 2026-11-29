@@ -7,8 +7,13 @@ use Illuminate\Validation\Rule;
 class TableSort
 {
     /** Column expressions are supplied by controllers, never by the query string. */
-    public static function apply($query, array $columns, string $default, string $direction = 'asc', string $key = 'id')
-    {
+    public static function apply(
+        $query,
+        array $columns,
+        string $default,
+        string $direction = 'asc',
+        string $key = 'id',
+    ) {
         $values = request()->validate([
             'sort' => ['sometimes', 'string', Rule::in(array_keys($columns))],
             'direction' => ['sometimes', 'in:asc,desc'],

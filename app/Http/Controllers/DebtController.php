@@ -27,26 +27,37 @@ class DebtController extends Controller
             $status === 'aktif' ? $query->whereHas('installments', $outstanding) : $query->whereDoesntHave('installments', $outstanding);
         }
 
-        return view('debts.index', ['debts' => $query->latest('id')->paginate(20)->withQueryString()]);
+        return view('debts.index', ['debts' => $query->latest('id')->paginate(\App\Services\References::pageSize())->withQueryString()->withQueryString()]);
     }
 
     public function create()
     {
         return view('debts.create', [
-            'categories' => DB::table('categories')->orderBy('name')->get(),
-            'types' => DB::table('debt_types')->orderBy('name')->get(),
+            'categories' => \App\Services\References::visible('categories')->orderBy('name')->get(),
+            'types' => \App\Services\References::visible('debt_types')->orderBy('name')->get(),
+            'creditors' => \App\Services\References::visible('creditors')->orderBy('name')->get(),
         ]);
     }
 
     public function store(Request $request, Ledger $ledger)
     {
+        $raw = (string) $request->input('total', '');
+        if (preg_match('/^(?:[0-9]+|[1-9][0-9]{0,2}(?:\.[0-9]{3})+)$/D', $raw)) {
+            $request->merge(['total' => str_replace('.', '', $raw)]);
+        }
         $values = $request->validate([
-            'name' => 'required|string|max:100', 'creditor' => 'required|string|max:120',
+            'name' => 'required|string|max:100', 'creditor_id' => 'required|integer|exists:creditors,id',
             'channel' => 'required|in:Online,Offline', 'category_id' => 'required|integer|exists:categories,id',
             'debt_type_id' => 'required|integer|exists:debt_types,id', 'count' => 'required|integer|min:1|max:360',
             'total' => 'required|integer|min:1|max:999999999999|gte:count',
             'first_due' => 'required|date_format:Y-m-d|after_or_equal:1900-01-01|before_or_equal:9900-12-31',
         ]);
+        foreach (['category_id' => 'categories', 'debt_type_id' => 'debt_types', 'creditor_id' => 'creditors'] as $field => $table) {
+            if (!\App\Services\References::visible($table)->where('id', $values[$field])->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages([$field => 'Pilihan referensi tidak tersedia untuk akun Anda.']);
+            }
+        }
+        $values['creditor'] = \App\Services\References::visible('creditors')->where('id', $values['creditor_id'])->value('name');
         $debt = $ledger->create($request->user(), $values);
 
         return to_route('debts.show', $debt)->with('status', 'Hutang dan jadwal cicilan tersimpan.');
@@ -66,7 +77,7 @@ class DebtController extends Controller
             'type' => DB::table('debt_types')->where('id', $record->debt_type_id)->value('name'),
             'paidCount' => (clone $history)->count(), 'totalCount' => $record->installments()->count(),
             'latest' => (clone $history)->first(), 'paidTab' => $paidTab,
-            'rows' => ($paidTab ? $history : $open)->paginate(20)->withQueryString(),
+            'rows' => ($paidTab ? $history : $open)->paginate(\App\Services\References::pageSize())->withQueryString()->withQueryString(),
         ]);
     }
 
@@ -86,7 +97,7 @@ class DebtController extends Controller
     public function schedule(Request $request)
     {
         $rows = Installment::whereHas('debt', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->doesntHave('payment')->with('debt')->orderBy('due_on')->orderBy('id')->paginate(25);
+            ->doesntHave('payment')->with('debt')->orderBy('due_on')->orderBy('id')->paginate(\App\Services\References::pageSize())->withQueryString();
 
         return view('debts.activity', ['rows' => $rows, 'paid' => false]);
     }
@@ -94,7 +105,7 @@ class DebtController extends Controller
     public function history(Request $request)
     {
         $rows = Payment::whereHas('installment.debt', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->with('installment.debt')->orderByDesc('paid_on')->orderByDesc('id')->paginate(25);
+            ->with('installment.debt')->orderByDesc('paid_on')->orderByDesc('id')->paginate(\App\Services\References::pageSize())->withQueryString();
 
         return view('debts.activity', ['rows' => $rows, 'paid' => true]);
     }

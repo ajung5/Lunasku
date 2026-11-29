@@ -19,6 +19,7 @@ class LunasakuTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        DB::table('creditors')->insert(['name'=>'Koperasi','user_id'=>null]);
     }
 
     private function asUser(User $user): static
@@ -26,10 +27,52 @@ class LunasakuTest extends TestCase
         return $this->actingAs($user->fresh())->withSession(['auth_version' => (int) $user->fresh()->auth_version]);
     }
 
+    public function test_personal_references_are_private_and_cannot_be_forged(): void
+    {
+        [$a,$b] = User::factory()->count(2)->create();
+        foreach (['kategori'=>'categories','jenis'=>'debt_types','pemberi'=>'creditors'] as $kind=>$table) {
+            $this->asUser($a)->post('/referensi/'.$kind,['name'=>'Referensi rahasia'])->assertRedirect();
+            $id=DB::table($table)->where('user_id',$a->id)->value('id');
+            $this->asUser($b)->get('/referensi/'.$kind)->assertOk()->assertDontSee('Referensi rahasia');
+            $field=['categories'=>'category_id','debt_types'=>'debt_type_id','creditors'=>'creditor_id'][$table];
+            $this->post('/hutang',$this->payload([$field=>$id]))->assertSessionHasErrors($field);
+        }
+        $this->assertDatabaseCount('debts',0);
+    }
+
+    public function test_currency_input_and_payment_periods(): void
+    {
+        $u=User::factory()->create();
+        $d=$this->createDebt($u,['total'=>'1.000.000','count'=>1]);
+        $this->assertEquals(1000000,$d->total);
+        $i=$d->installments()->firstOrFail();
+        $this->post(route('payments.store',[$d,$i]),['paid_on'=>'2024-02-29'])->assertRedirect();
+        foreach (['harian','bulanan','tahunan','custom'] as $period) {
+            $this->get(route('dashboard',['period'=>$period,'date'=>'2024-02-29','from'=>'2024-02-29','to'=>'2024-02-29']))
+                ->assertOk()->assertViewHas('expense',1000000);
+        }
+        $this->get('/dashboard?period=harian&date=2024-03-01')->assertViewHas('expense',0);
+        $this->get('/dashboard?period=custom&from=2024-03-01&to=2024-02-01')->assertSessionHasErrors('to');
+        $this->post('/hutang',$this->payload(['total'=>'1.00.000']))->assertSessionHasErrors('total');
+    }
+
+    public function test_every_table_accepts_allowed_page_sizes(): void
+    {
+        $u=User::factory()->create();
+        $d=$this->createDebt($u);
+        foreach ([10,25,50,100] as $size) {
+            foreach (['/hutang','/jadwal','/pembayaran','/referensi/pemberi','/hutang/'.$d->id,'/hutang/'.$d->id.'?tab=riwayat'] as $url) {
+                $this->get($url.(str_contains($url,'?')?'&':'?').'per_page='.$size)->assertOk()->assertSee('Baris per halaman');
+            }
+        }
+        $this->get('/hutang?per_page=999')->assertSessionHasErrors('per_page');
+        $this->asUser(User::factory()->create(['role'=>'admin']))->get('/admin/pengguna?per_page=100')->assertOk()->assertViewHas('users',fn($v)=>$v->perPage()===100);
+    }
+
     private function payload(array $override = []): array
     {
         return array_replace([
-            'name' => 'Laptop kerja', 'creditor' => 'Koperasi', 'channel' => 'Offline',
+            'name' => 'Laptop kerja', 'creditor_id' => DB::table('creditors')->value('id'), 'channel' => 'Offline',
             'category_id' => DB::table('categories')->value('id'), 'debt_type_id' => DB::table('debt_types')->value('id'),
             'count' => 3, 'total' => 1000000, 'first_due' => '2024-01-31',
         ], $override);

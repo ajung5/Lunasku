@@ -12,7 +12,7 @@ class AccountsController extends Controller
 {
     public function index()
     {
-        return view('admin.users', ['users' => User::where('role', 'user')->orderBy('name')->paginate(25)]);
+        return view('admin.users', ['users' => User::where('role', 'user')->orderBy('name')->paginate(\App\Services\References::pageSize())->withQueryString()]);
     }
 
     public function store(Request $request)

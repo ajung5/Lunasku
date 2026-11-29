@@ -19,15 +19,16 @@ Route::middleware(['auth', CurrentSession::class])->group(function () {
     Route::get('/password', fn () => auth()->user()->temporary_until ? view('auth.password') : to_route('dashboard'))->name('password.edit');
     Route::post('/password', [AuthController::class, 'change'])->name('password.update');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/referensi/{kind}', [CatalogController::class, 'index'])->whereIn('kind', ['kategori', 'jenis'])->name('catalog');
+    Route::get('/referensi/{kind}', [CatalogController::class, 'index'])->whereIn('kind', ['kategori', 'jenis', 'pemberi'])->name('catalog');
     Route::middleware(Role::class.':admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/pengguna', [AccountsController::class, 'index'])->name('users');
         Route::post('/pengguna', [AccountsController::class, 'store'])->name('users.store');
         Route::post('/pengguna/{account}/reset', [AccountsController::class, 'reset'])->name('users.reset');
         Route::get('/password-sementara', [AccountsController::class, 'credentials'])->name('credentials');
-        Route::post('/referensi/{kind}', [CatalogController::class, 'store'])->whereIn('kind', ['kategori', 'jenis'])->name('catalog.store');
+        Route::post('/referensi/{kind}', [CatalogController::class, 'store'])->whereIn('kind', ['kategori', 'jenis', 'pemberi'])->name('catalog.store');
     });
     Route::middleware(Role::class.':user')->group(function () {
+        Route::post('/referensi/{kind}', [CatalogController::class, 'store'])->whereIn('kind', ['kategori','jenis','pemberi'])->name('catalog.store');
         Route::get('/hutang', [DebtController::class, 'index'])->name('debts.index');
         Route::get('/hutang/tambah', [DebtController::class, 'create'])->name('debts.create');
         Route::post('/hutang', [DebtController::class, 'store'])->name('debts.store');

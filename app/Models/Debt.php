@@ -10,7 +10,7 @@ class Debt extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['name', 'creditor', 'channel', 'category_id', 'debt_type_id', 'total'];
+    protected $fillable = ['name', 'creditor', 'creditor_id', 'channel', 'category_id', 'debt_type_id', 'total'];
 
     public function installments(): HasMany
     {

@@ -1,0 +1,316 @@
+@import 'tailwindcss';
+@source "../views";
+@layer base {
+    body {
+        @apply m-0 bg-slate-50 text-slate-800 font-sans text-sm antialiased;
+    }
+    a {
+        @apply text-violet-700 hover:text-violet-900;
+    }
+    button,
+    summary,
+    select {
+        @apply cursor-pointer;
+    }
+    button,
+    input,
+    select {
+        @apply font-[inherit];
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+        @apply outline-2 outline-offset-2 outline-violet-500;
+    }
+    h1 {
+        @apply text-3xl font-bold tracking-tight;
+    }
+    h2 {
+        @apply text-lg font-semibold;
+    }
+    b,
+    strong {
+        @apply font-semibold;
+    }
+    form {
+        @apply grid gap-4 mt-5;
+    }
+    label {
+        @apply flex flex-col gap-1.5 text-xs font-semibold;
+    }
+    input,
+    select {
+        @apply min-w-0 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal text-slate-800;
+    }
+    input[type='hidden'] {
+        @apply hidden;
+    }
+    table {
+        @apply w-full border-collapse text-left whitespace-nowrap;
+    }
+    th {
+        @apply bg-slate-50 text-xs uppercase tracking-wide text-slate-500 font-semibold px-5 py-3;
+    }
+    td {
+        @apply px-5 py-4 border-t border-slate-100 text-sm;
+    }
+}
+@layer components {
+    aside {
+        @apply fixed inset-y-0 left-0 hidden md:flex w-56 flex-col bg-white border-r border-slate-200 p-5;
+    }
+    .brand {
+        @apply flex items-center gap-2.5 text-2xl font-bold tracking-tight mb-8 text-slate-800;
+    }
+    .brand b {
+        @apply text-violet-600;
+    }
+    .brandmark {
+        @apply inline-grid place-items-center w-9 h-9 rounded-xl bg-violet-600 text-white -rotate-6 text-xl;
+    }
+    .navlabel {
+        @apply block text-[10px] tracking-widest uppercase text-slate-400 mt-5 mb-2 px-3;
+    }
+    .navlink {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2.5 my-1 text-slate-600 hover:bg-violet-50;
+    }
+    .navlink.active {
+        @apply bg-violet-100 text-violet-700 font-semibold;
+    }
+    .ui-icon {
+        @apply inline-block shrink-0 align-middle;
+    }
+    .account {
+        @apply flex items-center gap-3 mt-auto pt-5 border-t border-slate-200;
+    }
+    .account b,
+    .account small {
+        @apply block break-all;
+    }
+    .account small {
+        @apply text-xs text-slate-500;
+    }
+    .avatar {
+        @apply flex shrink-0 items-center justify-center size-9 bg-violet-100 text-violet-700 rounded-full;
+    }
+    .shell {
+        @apply min-h-dvh flex flex-col md:ml-56;
+    }
+    .shell.guest {
+        @apply ml-0;
+    }
+    .top {
+        @apply flex items-center justify-between gap-4 px-5 lg:px-10 h-16 bg-white border-b border-slate-200 text-xs text-slate-500;
+    }
+    .breadcrumb {
+        @apply hidden md:block;
+    }
+    main {
+        @apply flex-1 w-full max-w-screen-2xl mx-auto px-4 md:px-8 lg:px-10 py-7;
+    }
+    .guest main {
+        @apply grid place-content-center;
+    }
+    .sitefoot {
+        @apply flex flex-wrap items-center justify-between gap-4 px-5 md:px-10 py-4 text-xs text-slate-500 border-t border-slate-200 bg-white;
+    }
+    .heading {
+        @apply flex flex-wrap items-center justify-between gap-4 mb-6;
+    }
+    .heading p,
+    .sub {
+        @apply text-slate-500 text-sm mt-1.5;
+    }
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 font-semibold text-sm text-slate-700 hover:bg-slate-50;
+    }
+    .btn.primary {
+        @apply bg-violet-600 border-violet-600 text-white hover:bg-violet-700;
+    }
+    .panel,
+    .card {
+        @apply rounded-2xl border border-slate-200 bg-white p-5;
+    }
+    .card {
+        @apply min-h-36;
+    }
+    .card.hero {
+        @apply bg-violet-800 text-white border-violet-800;
+    }
+    .stats {
+        @apply grid grid-cols-1 sm:grid-cols-3 gap-4;
+    }
+    .cardtop {
+        @apply flex items-center gap-2 font-medium text-sm;
+    }
+    .square {
+        @apply inline-grid place-items-center size-8 shrink-0 rounded-lg bg-violet-100 text-violet-700;
+    }
+    .hero .square {
+        @apply bg-white/15 text-white;
+    }
+    .metric {
+        @apply block text-2xl lg:text-3xl font-bold tracking-tight my-4 tabular-nums;
+    }
+    .cardfoot {
+        @apply text-xs text-slate-500;
+    }
+    .hero .cardfoot {
+        @apply text-violet-100;
+    }
+    .middle {
+        @apply grid lg:grid-cols-2 gap-4 my-5;
+    }
+    .split {
+        @apply flex flex-wrap items-center justify-between gap-3;
+    }
+    .tablepanel {
+        @apply p-0 overflow-hidden;
+    }
+    .tablewrap {
+        @apply overflow-x-auto;
+    }
+    .panelhead {
+        @apply flex flex-wrap items-end justify-between gap-4 p-5;
+    }
+    .inline {
+        @apply flex flex-wrap items-end gap-3 mt-0;
+    }
+    .search-card {
+        @apply grid sm:grid-cols-[minmax(0,1fr)_auto] gap-4 items-end mb-5;
+    }
+    .search-card > a {
+        @apply sm:col-span-2 text-sm;
+    }
+    .period-filter {
+        @apply grid sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end gap-4 mb-4;
+    }
+    .expense-panel {
+        @apply mb-4 bg-violet-50 border-violet-200;
+    }
+    .expense-panel span {
+        @apply block text-slate-600 text-sm;
+    }
+    .money-field {
+        @apply flex items-center rounded-lg border border-slate-300 bg-white overflow-hidden;
+    }
+    .money-field > span {
+        @apply pl-3 pr-2 text-slate-500 text-sm;
+    }
+    .money-field input {
+        @apply border-0 rounded-none;
+    }
+    .pager {
+        @apply flex flex-wrap items-center justify-between gap-4 p-4 border-t border-slate-200 text-xs text-slate-500;
+    }
+    .pager form {
+        @apply items-end;
+    }
+    .pager label {
+        @apply min-w-32;
+    }
+    .head-actions {
+        @apply flex flex-wrap items-center gap-2;
+    }
+    .pill {
+        @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-violet-100 text-violet-700;
+    }
+    .pill.done {
+        @apply bg-emerald-100 text-emerald-800;
+    }
+    .small,
+    .hint {
+        @apply block text-xs text-slate-500 mt-1;
+    }
+    .mono {
+        @apply font-mono text-xs break-all;
+    }
+    .num {
+        @apply font-semibold tabular-nums whitespace-nowrap;
+    }
+    .empty {
+        @apply text-center p-7 text-slate-500 whitespace-normal;
+    }
+    .spaced {
+        @apply mt-5;
+    }
+    .sheet {
+        @apply max-w-3xl;
+    }
+    .duo {
+        @apply grid sm:grid-cols-2 gap-4;
+    }
+    .formfoot {
+        @apply flex flex-wrap justify-end gap-2 mt-3;
+    }
+    .detailstats {
+        @apply flex flex-wrap gap-6;
+    }
+    .detailstats b {
+        @apply block mt-1;
+    }
+    .tabs {
+        @apply flex flex-wrap gap-2 my-5;
+    }
+    .tabs a {
+        @apply border border-slate-200 rounded-lg bg-white px-3 py-2;
+    }
+    .tabs a.sel {
+        @apply bg-violet-100 border-violet-300;
+    }
+    .textbtn {
+        @apply inline-flex items-center gap-2 text-violet-700 font-semibold;
+    }
+    .back {
+        @apply mb-4;
+    }
+    .ledger-line {
+        @apply flex items-center justify-between gap-3 py-4 border-b border-slate-100;
+    }
+    .datebox {
+        @apply flex flex-col items-center justify-center w-11 h-12 shrink-0 rounded-lg bg-violet-50 text-violet-700;
+    }
+    .datebox b {
+        @apply text-xl;
+    }
+    .datebox small {
+        @apply text-[10px];
+    }
+    .bar {
+        @apply w-full h-2 accent-violet-600;
+    }
+    .authbox {
+        @apply w-full sm:w-[440px] max-w-full p-7;
+    }
+    .errors {
+        @apply bg-red-50 border border-red-200 text-red-800 rounded-lg p-4 mb-4;
+    }
+    .notice {
+        @apply bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-4 mb-4;
+    }
+    .quote {
+        @apply bg-violet-50 rounded-lg p-4;
+    }
+    .credential {
+        @apply font-mono text-xl select-all break-all;
+    }
+    .stack > * + * {
+        @apply mt-4;
+    }
+    .mobile-nav {
+        @apply relative md:hidden;
+    }
+    .mobile-nav nav {
+        @apply absolute left-0 top-8 z-30 w-60 rounded-xl border border-slate-200 bg-white p-3 shadow-lg;
+    }
+    .ledger summary {
+        @apply text-violet-700 font-semibold;
+    }
+    .ledger details {
+        @apply whitespace-normal;
+    }
+    .ledger input[type='date'] {
+        @apply w-auto;
+    }
+}

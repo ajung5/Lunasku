@@ -1,27 +1,19 @@
 <?php
-
 namespace App\Http\Controllers;
-
+use App\Services\References;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
-class CatalogController extends Controller
-{
-    private const TABLES = ['kategori' => 'categories', 'jenis' => 'debt_types'];
-
-    public function index(string $kind)
-    {
-        $table = self::TABLES[$kind];
-
-        return view('catalog', ['kind' => $kind, 'items' => DB::table($table)->orderBy('name')->get()]);
+use Illuminate\Validation\Rule;
+class CatalogController extends Controller {
+    private const TABLES = ['kategori'=>'categories','jenis'=>'debt_types','pemberi'=>'creditors'];
+    public function index(string $kind) {
+        return view('catalog',['kind'=>$kind,'items'=>References::visible(self::TABLES[$kind])->orderBy('name')->orderBy('id')->paginate(References::pageSize())->withQueryString()]);
     }
-
-    public function store(Request $request, string $kind)
-    {
-        $table = self::TABLES[$kind];
-        $data = $request->validate(['name' => "required|string|max:60|unique:$table,name"]);
-        DB::table($table)->insertOrIgnore($data);
-
-        return to_route('catalog', $kind)->with('status', 'Data referensi tersimpan.');
+    public function store(Request $request,string $kind) {
+        $table=self::TABLES[$kind];
+        $owner=$request->user()->role==='user'?$request->user()->id:null;
+        $values=$request->validate(['name'=>['required','string','max:60',Rule::unique($table)->where(fn($q)=>$q->where('user_id',$owner))]]);
+        DB::table($table)->insertOrIgnore($values+['user_id'=>$owner]);
+        return to_route('catalog',$kind)->with('status','Data referensi tersimpan.');
     }
 }

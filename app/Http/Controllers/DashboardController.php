@@ -14,11 +14,27 @@ class DashboardController extends Controller
         if ($request->user()->role === 'admin') {
             return view('admin.dashboard', [
                 'users' => User::where('role', 'user')->count(),
-                'categories' => DB::table('categories')->count(),
-                'types' => DB::table('debt_types')->count(),
+                'categories' => DB::table('categories')->whereNull('user_id')->count(),
+                'types' => DB::table('debt_types')->whereNull('user_id')->count(),
             ]);
         }
         abort_unless($request->user()->role === 'user', 403);
+        $filters = $request->validate([
+            'period' => 'sometimes|in:harian,bulanan,tahunan,custom',
+            'date' => 'nullable|date_format:Y-m-d',
+            'from' => 'required_if:period,custom|nullable|date_format:Y-m-d',
+            'to' => 'required_if:period,custom|nullable|date_format:Y-m-d|after_or_equal:from',
+        ]);
+        $period = $filters['period'] ?? 'bulanan';
+        $anchor = \Carbon\CarbonImmutable::parse($filters['date'] ?? today());
+        [$from,$to] = match ($period) {
+            'harian' => [$anchor,$anchor],
+            'tahunan' => [$anchor->startOfYear(),$anchor->endOfYear()],
+            'custom' => [\Carbon\CarbonImmutable::parse($filters['from']),\Carbon\CarbonImmutable::parse($filters['to'])],
+            default => [$anchor->startOfMonth(),$anchor->endOfMonth()],
+        };
+        $expense = Installment::whereHas('debt', fn ($q) => $q->where('user_id',$request->user()->id))
+            ->whereHas('payment', fn ($q) => $q->whereDate('paid_on','>=',$from->toDateString())->whereDate('paid_on','<=',$to->toDateString()))->sum('amount');
         $items = Installment::whereHas('debt', fn ($q) => $q->where('user_id', $request->user()->id));
         $open = (clone $items)->doesntHave('payment');
         $paid = (clone $items)->has('payment');
@@ -28,6 +44,7 @@ class DashboardController extends Controller
             ->orderByDesc('balance')->get();
 
         return view('dashboard', [
+            'expense'=>$expense, 'period'=>$period, 'anchor'=>$anchor, 'from'=>$from, 'to'=>$to,
             'balance' => (clone $open)->sum('amount'), 'paid' => $paid->sum('amount'),
             'activeCount' => (clone $open)->distinct()->count('debt_id'),
             'monthly' => (clone $open)->whereBetween('due_on', [today()->startOfMonth()->toDateString(), today()->endOfMonth()->toDateString()])->sum('amount'),

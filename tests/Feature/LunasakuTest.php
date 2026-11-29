@@ -42,6 +42,25 @@ class LunasakuTest extends TestCase
         return Debt::where('user_id', $u->id)->latest('id')->firstOrFail();
     }
 
+    public function test_both_roles_render_inline_icons_in_navigation_and_dashboard_cards(): void
+    {
+        foreach (['admin', 'user'] as $role) {
+            $html = $this->asUser(User::factory()->create(['role' => $role]))
+                ->get(route('dashboard'))->assertOk()->getContent();
+            $document = new \DOMDocument;
+            $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new \DOMXPath($document);
+            foreach (['//aside/nav/a', '//details/nav/a', '//div[@class="cardtop"]'] as $selector) {
+                $elements = $xpath->query($selector);
+                $this->assertGreaterThan(0, $elements->length);
+                foreach ($elements as $element) {
+                    $paths = $xpath->query('.//svg[@aria-hidden="true"]/path[string-length(@d) > 0]', $element);
+                    $this->assertSame(1, $paths->length, $role.' / '.trim($element->textContent));
+                }
+            }
+        }
+    }
+
     public function test_guest_login_and_footer_version_are_global(): void
     {
         config(['app.version' => '1.2.3']);

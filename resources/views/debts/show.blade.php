@@ -1,7 +1,7 @@
 @extends('layout')
 @section('title','Detail hutang')
 @section('content')
-<a class="textbtn back" href="{{ route('debts.index') }}">← Master hutang</a>
+<a class="textbtn back" href="{{ route('debts.index') }}"><x-icon name="arrow-left" /> Master hutang</a>
 <div class="heading"><div><h1>{{ $debt->name }}</h1><p>{{ $debt->creditor }} · {{ $debt->channel }} · {{ $category }} · {{ $type }}</p><small class="mono">HTG-{{ $debt->id }}</small></div><span class="pill {{ $balance?'':'done' }}">{{ $balance?'Aktif':'Lunas' }}</span></div>
 <div class="panel"><div class="detailstats">
 <div><span class="small">Sisa hutang</span><b>@rupiah($balance)</b></div><div><span class="small">Total tagihan</span><b>@rupiah($debt->total)</b></div>

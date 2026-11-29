@@ -5,5 +5,5 @@
 @if(auth()->user()->role === 'admin')
 <form class="panel inline" method="post" action="{{ route('admin.catalog.store',$kind) }}">@csrf<label>Nama {{ $kind }} baru<input name="name" maxlength="60" value="{{ old('name') }}" required></label><button class="btn primary">Tambah {{ $kind }}</button></form>
 @endif
-<div class="catalog spaced">@foreach($items as $item)<div class="panel"><span class="square" aria-hidden="true">◇</span><b>{{ $item->name }}</b></div>@endforeach</div>
+<div class="catalog spaced">@foreach($items as $item)<div class="panel"><span class="square" aria-hidden="true"><x-icon :name="$kind === 'kategori' ? 'tag' : 'types'" /></span><b>{{ $item->name }}</b></div>@endforeach</div>
 @endsection

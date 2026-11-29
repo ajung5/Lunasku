@@ -17,7 +17,7 @@
 <div class="shell {{ $workspace ? '' : 'guest' }}">
 @if($workspace)
 <header class="top">
-    <details class="mobile-nav"><summary>☰ Menu</summary><nav>@include('partials.nav')</nav></details>
+    <details class="mobile-nav"><summary><x-icon name="menu" /> Menu</summary><nav>@include('partials.nav')</nav></details>
     <span class="breadcrumb">Ruang kerja {{ ucfirst(auth()->user()->role) }} / <strong>@yield('title')</strong></span>
     @include('partials.logout')
 </header>

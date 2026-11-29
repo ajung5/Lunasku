@@ -1,16 +1,16 @@
 @php
-    $menu = [['dashboard','Dashboard','◫']];
+    $menu = [['dashboard','Dashboard','dashboard']];
     if (auth()->user()->role === 'admin') {
-        $menu[] = ['admin.users','Pengguna','♙'];
+        $menu[] = ['admin.users','Pengguna','users'];
     } else {
-        $menu = array_merge($menu,[['debts.index','Master hutang','▤'],['schedule','Jadwal cicilan','▦'],['history','Riwayat pembayaran','◷']]);
+        $menu = array_merge($menu,[['debts.index','Master hutang','wallet'],['schedule','Jadwal cicilan','calendar'],['history','Riwayat pembayaran','history']]);
     }
 @endphp
 <span class="navlabel">Ruang kerja</span>
-@foreach($menu as [$route,$label,$glyph])
-<a class="navlink {{ request()->routeIs($route) || ($route === 'debts.index' && request()->routeIs('debts.*')) ? 'active' : '' }}" href="{{ route($route) }}"><span class="navglyph" aria-hidden="true">{{ $glyph }}</span>{{ $label }}</a>
+@foreach($menu as [$route,$label,$icon])
+<a class="navlink {{ request()->routeIs($route) || ($route === 'debts.index' && request()->routeIs('debts.*')) ? 'active' : '' }}" href="{{ route($route) }}"><x-icon :name="$icon" />{{ $label }}</a>
 @endforeach
 <span class="navlabel">Referensi</span>
 @foreach(['kategori'=>'Kategori hutang','jenis'=>'Jenis hutang'] as $kind=>$label)
-<a class="navlink {{ request()->route('kind') === $kind ? 'active' : '' }}" href="{{ route('catalog',$kind) }}"><span class="navglyph" aria-hidden="true">◇</span>{{ $label }}</a>
+<a class="navlink {{ request()->route('kind') === $kind ? 'active' : '' }}" href="{{ route('catalog',$kind) }}"><x-icon :name="$kind === 'kategori' ? 'tag' : 'types'" />{{ $label }}</a>
 @endforeach

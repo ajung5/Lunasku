@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@yield('title','Dashboard') · {{ config('app.name') }}</title>
 <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ filemtime(public_path('assets/app.css')) }}">
-<script src="{{ asset('assets/app.js') }}" defer></script>
+<script src="{{ asset('assets/app.js') }}?v={{ filemtime(public_path('assets/app.js')) }}" defer></script>
 </head><body>
 @php($workspace = auth()->check() && !auth()->user()->temporary_until)
 @if($workspace)

@@ -10,7 +10,7 @@
 <div><span class="small">Periode cicilan terakhir dibayar</span><b>{{ $latest?->installment->due_on->translatedFormat('F Y') ?? '—' }}</b></div>
 </div></div>
 <div class="tabs"><a href="{{ route('debts.show',$debt) }}" class="{{ !$paidTab?'sel':'' }}">Belum lunas ({{ $totalCount-$paidCount }})</a><a href="{{ route('debts.show',[$debt,'tab'=>'riwayat']) }}" class="{{ $paidTab?'sel':'' }}">Riwayat pembayaran ({{ $paidCount }})</a></div>
-<div class="panel tablepanel"><div class="tablewrap"><table class="ledger"><thead><tr><th>Cicilan</th><th>Jatuh tempo / periode</th><th>Nominal</th><th>{{ $paidTab?'Pembayaran':'Catat pembayaran' }}</th></tr></thead><tbody>
+<div class="panel tablepanel"><div class="tablewrap"><table class="ledger"><thead><tr><x-sort-heading column="number">Cicilan</x-sort-heading><x-sort-heading column="due_on">Jatuh tempo / periode</x-sort-heading><x-sort-heading column="amount">Nominal</x-sort-heading>@if($paidTab)<x-sort-heading column="paid_on">Pembayaran</x-sort-heading>@else<th scope="col">Catat pembayaran</th>@endif</tr></thead><tbody>
 @forelse($rows as $row)
 @php($i = $paidTab ? $row->installment : $row)
 <tr><td><b>Ke-{{ $i->number }}</b><span class="small mono">CIC-{{ $i->id }}</span></td><td>{{ $i->due_on->translatedFormat('j F Y') }}</td><td class="num">@rupiah($i->amount)</td><td>

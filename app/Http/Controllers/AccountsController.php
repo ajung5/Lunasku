@@ -12,7 +12,15 @@ class AccountsController extends Controller
 {
     public function index()
     {
-        return view('admin.users', ['users' => User::where('role', 'user')->orderBy('name')->paginate(\App\Services\References::pageSize())->withQueryString()]);
+        $query = User::where('role', 'user')->select('users.*')->selectRaw(
+            'CASE WHEN temporary_until IS NULL THEN 0 WHEN temporary_until < ? THEN 2 ELSE 1 END AS password_status',
+            [now()]
+        );
+        $query = \App\Services\TableSort::apply($query, [
+            'name' => 'name', 'email' => 'email', 'password_status' => 'password_status',
+        ], 'name');
+
+        return view('admin.users', ['users' => $query->paginate(\App\Services\References::pageSize())->withQueryString()]);
     }
 
     public function store(Request $request)

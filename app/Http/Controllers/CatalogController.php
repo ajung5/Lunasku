@@ -7,7 +7,10 @@ use Illuminate\Validation\Rule;
 class CatalogController extends Controller {
     private const TABLES = ['kategori'=>'categories','jenis'=>'debt_types','pemberi'=>'creditors'];
     public function index(string $kind) {
-        return view('catalog',['kind'=>$kind,'items'=>References::visible(self::TABLES[$kind])->orderBy('name')->orderBy('id')->paginate(References::pageSize())->withQueryString()]);
+        $query = \App\Services\TableSort::apply(References::visible(self::TABLES[$kind]), [
+            'name' => 'name', 'scope' => DB::raw('CASE WHEN user_id IS NULL THEN 1 ELSE 0 END'),
+        ], 'name');
+        return view('catalog',['kind'=>$kind,'items'=>$query->paginate(References::pageSize())->withQueryString()]);
     }
     public function store(Request $request,string $kind) {
         $table=self::TABLES[$kind];

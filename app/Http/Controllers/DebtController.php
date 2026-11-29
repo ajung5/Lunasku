@@ -6,6 +6,7 @@ use App\Models\Debt;
 use App\Models\Installment;
 use App\Models\Payment;
 use App\Services\Ledger;
+use App\Services\TableSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,8 @@ class DebtController extends Controller
         $query = Debt::where('user_id', $request->user()->id)
             ->withCount('installments')
             ->withCount(['installments as remaining_count' => fn ($q) => $q->doesntHave('payment')])
+            ->withCount(['installments as paid_count' => fn ($q) => $q->has('payment')])
+            ->withExists(['installments as active' => fn ($q) => $q->doesntHave('payment')])
             ->withSum(['installments as balance' => fn ($q) => $q->doesntHave('payment')], 'amount');
         $needle = trim($filters['q'] ?? '');
         if ($needle !== '') {
@@ -27,7 +30,12 @@ class DebtController extends Controller
             $status === 'aktif' ? $query->whereHas('installments', $outstanding) : $query->whereDoesntHave('installments', $outstanding);
         }
 
-        return view('debts.index', ['debts' => $query->latest('id')->paginate(\App\Services\References::pageSize())->withQueryString()->withQueryString()]);
+        $query = TableSort::apply($query, [
+            'name' => 'name', 'channel' => 'channel', 'balance' => 'balance',
+            'paid_count' => 'paid_count', 'status' => 'active', 'created' => 'id',
+        ], 'created', 'desc');
+
+        return view('debts.index', ['debts' => $query->paginate(\App\Services\References::pageSize())->withQueryString()]);
     }
 
     public function create()
@@ -70,14 +78,18 @@ class DebtController extends Controller
         $history = Payment::whereHas('installment', fn ($q) => $q->where('debt_id', $record->id))
             ->with('installment')->orderByDesc('paid_on')->orderByDesc('id');
         $paidTab = $request->query('tab') === 'riwayat';
+        $latest = (clone $history)->first();
+        $rows = $paidTab
+            ? TableSort::apply($history, $this->paymentColumns(), 'paid_on', 'desc')
+            : TableSort::apply($open, ['number' => 'number', 'due_on' => 'due_on', 'amount' => 'amount'], 'number');
 
         return view('debts.show', [
             'debt' => $record, 'balance' => (clone $open)->sum('amount'),
             'category' => DB::table('categories')->where('id', $record->category_id)->value('name'),
             'type' => DB::table('debt_types')->where('id', $record->debt_type_id)->value('name'),
             'paidCount' => (clone $history)->count(), 'totalCount' => $record->installments()->count(),
-            'latest' => (clone $history)->first(), 'paidTab' => $paidTab,
-            'rows' => ($paidTab ? $history : $open)->paginate(\App\Services\References::pageSize())->withQueryString()->withQueryString(),
+            'latest' => $latest, 'paidTab' => $paidTab,
+            'rows' => $rows->paginate(\App\Services\References::pageSize())->withQueryString(),
         ]);
     }
 
@@ -97,7 +109,11 @@ class DebtController extends Controller
     public function schedule(Request $request)
     {
         $rows = Installment::whereHas('debt', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->doesntHave('payment')->with('debt')->orderBy('due_on')->orderBy('id')->paginate(\App\Services\References::pageSize())->withQueryString();
+            ->doesntHave('payment')->with('debt');
+        $rows = TableSort::apply($rows, [
+            'debt' => Debt::select('name')->whereColumn('debts.id', 'installments.debt_id'),
+            'number' => 'number', 'due_on' => 'due_on', 'amount' => 'amount',
+        ], 'due_on')->paginate(\App\Services\References::pageSize())->withQueryString();
 
         return view('debts.activity', ['rows' => $rows, 'paid' => false]);
     }
@@ -105,8 +121,24 @@ class DebtController extends Controller
     public function history(Request $request)
     {
         $rows = Payment::whereHas('installment.debt', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->with('installment.debt')->orderByDesc('paid_on')->orderByDesc('id')->paginate(\App\Services\References::pageSize())->withQueryString();
+            ->with('installment.debt');
+        $columns = $this->paymentColumns() + [
+            'debt' => DB::table('installments')->join('debts', 'debts.id', '=', 'installments.debt_id')
+                ->select('debts.name')->whereColumn('installments.id', 'payments.installment_id'),
+        ];
+        $rows = TableSort::apply($rows, $columns, 'paid_on', 'desc')
+            ->paginate(\App\Services\References::pageSize())->withQueryString();
 
         return view('debts.activity', ['rows' => $rows, 'paid' => true]);
+    }
+
+    private function paymentColumns(): array
+    {
+        $columns = ['paid_on' => 'paid_on'];
+        foreach (['number', 'due_on', 'amount'] as $column) {
+            $columns[$column] = Installment::select($column)->whereColumn('installments.id', 'payments.installment_id');
+        }
+
+        return $columns;
     }
 }

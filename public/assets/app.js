@@ -1,3 +1,8 @@
+document.querySelectorAll('[data-page-size]').forEach(form => {
+    form.querySelector('[data-page-apply]').hidden = true;
+    form.querySelector('select').addEventListener('change', () => form.requestSubmit());
+});
+
 document.querySelectorAll('[data-rupiah]').forEach(input => {
     const format = () => {
         const before = input.value.slice(0, input.selectionStart ?? input.value.length);

@@ -174,7 +174,7 @@
     .panelhead {
         @apply flex flex-wrap items-end justify-between gap-4 p-5;
     }
-    .inline {
+    .form-inline {
         @apply flex flex-wrap items-end gap-3 mt-0;
     }
     .search-card {
@@ -205,10 +205,46 @@
         @apply flex flex-wrap items-center justify-between gap-4 p-4 border-t border-slate-200 text-xs text-slate-500;
     }
     .pager form {
-        @apply items-end;
+        @apply items-center gap-2;
     }
     .pager label {
-        @apply min-w-32;
+        @apply flex-row items-center gap-3 font-normal whitespace-nowrap;
+    }
+    .pager select {
+        @apply w-auto border-0 bg-slate-50 py-2;
+    }
+    .pager-info {
+        @apply flex flex-wrap items-center gap-x-5 gap-y-2;
+    }
+    .pager-range {
+        @apply whitespace-nowrap tabular-nums;
+    }
+    .page-list {
+        @apply ml-auto flex max-w-full flex-wrap items-center justify-end gap-0 sm:gap-1;
+    }
+    .page-control {
+        @apply inline-flex min-w-6 sm:min-w-8 h-9 items-center justify-center gap-1 rounded-md px-1 sm:px-2 text-sm text-slate-500 hover:bg-violet-50 hover:text-violet-700;
+    }
+    .page-word {
+        @apply hidden sm:inline;
+    }
+    .page-control.is-current {
+        @apply bg-violet-100 text-violet-700 font-semibold;
+    }
+    .page-control.is-disabled {
+        @apply bg-slate-50 text-slate-300 cursor-default;
+    }
+    .page-gap {
+        @apply px-1;
+    }
+    .sort-link {
+        @apply inline-flex items-center gap-2 text-inherit hover:text-violet-700;
+    }
+    .sort-link.is-active, .sort-selected {
+        @apply text-violet-700;
+    }
+    .sort-muted {
+        @apply text-slate-300;
     }
     .head-actions {
         @apply flex flex-wrap items-center gap-2;

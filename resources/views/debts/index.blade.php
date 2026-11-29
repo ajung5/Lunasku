@@ -26,17 +26,17 @@
         <div class="tablewrap">
             <table>
                 <thead>
-                    <tr><x-sort-heading column="name">Master hutang</x-sort-heading><x-sort-heading
-                            column="channel">Sumber</x-sort-heading><x-sort-heading
-                            column="balance">Sisa hutang</x-sort-heading><x-sort-heading
-                            column="paid_count">Cicilan lunas</x-sort-heading><x-sort-heading
-                            column="status">Status</x-sort-heading></tr>
+                    <tr>
+                        <x-sort-heading column="name">Master hutang</x-sort-heading>
+                        <x-sort-heading column="channel">Sumber</x-sort-heading><x-sort-heading column="balance">Sisa
+                            hutang</x-sort-heading><x-sort-heading column="paid_count">Cicilan
+                            lunas</x-sort-heading><x-sort-heading column="status">Status</x-sort-heading>
+                    </tr>
                 </thead>
                 <tbody>
                     @forelse($debts as $d)
                         <tr>
-                            <td><a
-                                    href="{{ route('debts.show', $d) }}"><b>{{ $d->name }}</b></a><span
+                            <td><a href="{{ route('debts.show', $d) }}"><b>{{ $d->name }}</b></a><span
                                     class="small">{{ $d->creditor }}</span></td>
                             <td>{{ $d->channel }}</td>
                             <td class="num">@rupiah($d->balance)</td>

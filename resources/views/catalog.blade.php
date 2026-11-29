@@ -10,13 +10,14 @@
     </div>
     <form class="panel search-card" method="post"
         action="{{ route(auth()->user()->role === 'admin' ? 'admin.catalog.store' : 'catalog.store', $kind) }}">
-        @csrf<label>{{ $kind === 'pemberi' ? 'Nama platform baru' : 'Nama baru' }}<input name="name" maxlength="60" value="{{ old('name') }}"
-                required></label><button class="btn primary">Tambah</button></form>
+        @csrf<label>{{ $kind === 'pemberi' ? 'Nama platform baru' : 'Nama baru' }}<input name="name" maxlength="60"
+                value="{{ old('name') }}" required></label><button class="btn primary">Tambah</button></form>
     <section class="panel tablepanel spaced">
         <div class="tablewrap">
             <table>
                 <thead>
-                    <tr><x-sort-heading column="name">{{ $kind === 'pemberi' ? 'Platform' : 'Nama' }}</x-sort-heading><x-sort-heading
+                    <tr><x-sort-heading
+                            column="name">{{ $kind === 'pemberi' ? 'Platform' : 'Nama' }}</x-sort-heading><x-sort-heading
                             column="scope">Cakupan</x-sort-heading></tr>
                 </thead>
                 <tbody>

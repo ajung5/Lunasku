@@ -43,15 +43,14 @@
             </div>
             <h2 class="border-t border-slate-200 pt-4">Informasi pembiayaan</h2>
             <label>Nilai transaksi / plafond
-                <span class="money-field"><span>Rp</span><input name="principal" type="text"
-                        inputmode="numeric" data-rupiah maxlength="15" required
-                        value="{{ old('principal') }}" placeholder="500.000"></span>
+                <span class="money-field"><span>Rp</span><input name="principal" type="text" inputmode="numeric"
+                        data-rupiah maxlength="15" required value="{{ old('principal') }}" placeholder="500.000"></span>
                 <span class="hint">Nilai pokok sebelum bunga dan biaya tambahan.</span>
             </label>
             <div class="duo">
                 <label>Nominal cicilan per bulan
-                    <span class="money-field"><span>Rp</span><input name="monthly_installment"
-                            type="text" inputmode="numeric" data-rupiah maxlength="15" required
+                    <span class="money-field"><span>Rp</span><input name="monthly_installment" type="text"
+                            inputmode="numeric" data-rupiah maxlength="15" required
                             value="{{ old('monthly_installment') }}" placeholder="216.666"></span>
                 </label>
                 <label>Tenor
@@ -60,15 +59,26 @@
                 </label>
             </div>
             <section class="financing-summary" aria-label="Ringkasan pembiayaan">
-                <div class="split"><h2>Ringkasan pembiayaan</h2><span class="small">Otomatis</span></div>
+                <div class="split">
+                    <h2>Ringkasan pembiayaan</h2><span class="small">Otomatis</span>
+                </div>
                 <div aria-live="polite" aria-atomic="true">
                     <span class="small">Total seluruh cicilan</span>
                     <strong class="financing-total" data-finance-total>—</strong>
                     <span class="hint" data-finance-formula>Nominal cicilan × tenor</span>
                     <dl class="financing-breakdown">
-                        <div><dt>Nilai pokok / plafond</dt><dd data-finance-principal>—</dd></div>
-                        <div><dt>Total bunga / biaya</dt><dd data-finance-interest>—</dd></div>
-                        <div><dt>Persentase bunga / biaya</dt><dd data-finance-rate>—</dd></div>
+                        <div>
+                            <dt>Nilai pokok / plafond</dt>
+                            <dd data-finance-principal>—</dd>
+                        </div>
+                        <div>
+                            <dt>Total bunga / biaya</dt>
+                            <dd data-finance-interest>—</dd>
+                        </div>
+                        <div>
+                            <dt>Persentase bunga / biaya</dt>
+                            <dd data-finance-rate>—</dd>
+                        </div>
                     </dl>
                     <div class="finance-bar" data-finance-bar hidden aria-hidden="true">
                         <span data-finance-pokok></span><span data-finance-biaya></span>
@@ -79,7 +89,9 @@
                     <p class="text-sm text-red-700" data-finance-error hidden></p>
                 </div>
                 <p class="hint">Persentase biaya selama seluruh tenor, bukan suku bunga efektif tahunan.</p>
-                <noscript><p class="hint">Ringkasan dihitung oleh server saat disimpan.</p></noscript>
+                <noscript>
+                    <p class="hint">Ringkasan dihitung oleh server saat disimpan.</p>
+                </noscript>
             </section>
             <label>Jatuh tempo pertama<input name="first_due" type="date" required
                     value="{{ old('first_due', today()->toDateString()) }}">

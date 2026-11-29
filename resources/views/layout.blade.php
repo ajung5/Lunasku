@@ -5,10 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
-    <link rel="stylesheet"
-        href="{{ asset('assets/app.css') }}?v={{ filemtime(public_path('assets/app.css')) }}">
-    <script src="{{ asset('assets/app.js') }}?v={{ filemtime(public_path('assets/app.js')) }}" defer>
-    </script>
+    <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ filemtime(public_path('assets/app.css')) }}">
+    <script src="{{ asset('assets/app.js') }}?v={{ filemtime(public_path('assets/app.js')) }}" defer></script>
 </head>
 
 <body>
@@ -17,8 +15,7 @@
         <aside>
             @include('partials.brand')
             <nav aria-label="Menu utama">@include('partials.nav')</nav>
-            <div class="account"><span
-                    class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+            <div class="account"><span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
                 <div>
                     <b>{{ auth()->user()->name }}</b><small>{{ ucfirst(auth()->user()->role) }}</small>
                 </div>
@@ -52,8 +49,11 @@
             @endif
             @yield('content')
         </main>
-        <footer class="sitefoot"><strong>{{ config('app.name') }}</strong><span>Versi aplikasi
-                <b>v{{ config('app.version') }}</b></span></footer>
+        <footer class="sitefoot"><strong>{{ config('app.name') }}</strong>
+            <span>
+                <b>v{{ config('app.version') }}</b>
+            </span>
+        </footer>
     </div>
 </body>
 

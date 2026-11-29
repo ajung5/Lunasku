@@ -16,12 +16,9 @@
                 @endforeach
             </select>
         </label>
-        <label>Tanggal acuan<input name="date" type="date"
-                value="{{ $anchor->toDateString() }}"></label>
-        <label>Dari (custom)<input name="from" type="date"
-                value="{{ $from->toDateString() }}"></label>
-        <label>Sampai (custom)<input name="to" type="date"
-                value="{{ $to->toDateString() }}"></label>
+        <label>Tanggal acuan<input name="date" type="date" value="{{ $anchor->toDateString() }}"></label>
+        <label>Dari (custom)<input name="from" type="date" value="{{ $from->toDateString() }}"></label>
+        <label>Sampai (custom)<input name="to" type="date" value="{{ $to->toDateString() }}"></label>
         <button class="btn primary">Terapkan</button>
     </form>
     <section class="panel expense-panel"><span>Pengeluaran pembayaran hutang</span><strong
@@ -56,8 +53,7 @@
             @forelse($upcoming as $item)
                 <div class="ledger-line"><span
                         class="datebox"><b>{{ $item->due_on->day }}</b><small>{{ $item->due_on->translatedFormat('M') }}</small></span>
-                    <div style="flex:1"><a
-                            href="{{ route('debts.show', $item->debt) }}">{{ $item->debt->name }}</a><span
+                    <div style="flex:1"><a href="{{ route('debts.show', $item->debt) }}">{{ $item->debt->name }}</a><span
                             class="small">Cicilan ke-{{ $item->number }} @if ($item->due_on->isBefore(today()))
                                 · Terlambat
                             @endif
@@ -77,8 +73,7 @@
         </div>
     </section>
     <form class="panel search-card" method="get" action="{{ route('debts.index') }}"><label>Cari
-            master hutang<input name="q" maxlength="120"
-                placeholder="Nama hutang atau platform"></label><button
+            master hutang<input name="q" maxlength="120" placeholder="Nama hutang atau platform"></label><button
             class="btn">Cari</button><a href="{{ route('debts.index') }}">Semua master hutang
             <x-icon name="arrow-right" /></a></form>
 @endsection

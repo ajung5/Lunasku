@@ -14,8 +14,7 @@
                 <thead>
                     <tr><x-sort-heading column="debt">Master hutang</x-sort-heading><x-sort-heading
                             column="number">Cicilan</x-sort-heading><x-sort-heading column="due_on">Jatuh
-                            tempo</x-sort-heading><x-sort-heading
-                            column="amount">Nominal</x-sort-heading>
+                            tempo</x-sort-heading><x-sort-heading column="amount">Nominal</x-sort-heading>
                         @if ($paid)
                             <x-sort-heading column="paid_on">Tanggal bayar</x-sort-heading>
                         @endif
@@ -28,8 +27,7 @@
                             <td><a
                                     href="{{ route('debts.show', [$i->debt, 'tab' => $paid ? 'riwayat' : 'aktif']) }}">{{ $i->debt->name }}</a>
                             </td>
-                            <td>Ke-{{ $i->number }}<span
-                                    class="small mono">CIC-{{ $i->id }}</span></td>
+                            <td>Ke-{{ $i->number }}<span class="small mono">CIC-{{ $i->id }}</span></td>
                             <td>{{ $i->due_on->translatedFormat('j F Y') }}</td>
                             <td class="num">@rupiah($i->amount)</td>
                             @if ($paid)

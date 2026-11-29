@@ -18,6 +18,8 @@ class Debt extends Model
         'category_id',
         'debt_type_id',
         'total',
+        'principal',
+        'monthly_installment',
     ];
 
     public function installments(): HasMany

@@ -16,7 +16,7 @@
         href="{{ route($route) }}"><x-icon :name="$icon" />{{ $label }}</a>
 @endforeach
 <span class="navlabel">Referensi</span>
-@foreach (['kategori' => 'Kategori hutang', 'jenis' => 'Jenis hutang', 'pemberi' => 'Pemberi pinjaman'] as $kind => $label)
+@foreach (['kategori' => 'Kategori hutang', 'jenis' => 'Jenis hutang', 'pemberi' => 'Platform'] as $kind => $label)
     <a class="navlink {{ request()->route('kind') === $kind ? 'active' : '' }}"
         href="{{ route('catalog', $kind) }}"><x-icon :name="$kind === 'kategori' ? 'tag' : 'types'" />{{ $label }}</a>
 @endforeach

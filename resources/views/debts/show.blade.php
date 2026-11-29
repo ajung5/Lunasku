@@ -10,20 +10,40 @@
             </p><small class="mono">HTG-{{ $debt->id }}</small>
         </div><span class="pill {{ $balance ? '' : 'done' }}">{{ $balance ? 'Aktif' : 'Lunas' }}</span>
     </div>
-    <div class="panel">
-        <div class="detailstats">
-            <div><span class="small">Sisa hutang</span><b>@rupiah($balance)</b></div>
-            <div><span class="small">Total tagihan</span><b>@rupiah($debt->total)</b></div>
-            <div><span class="small">Cicilan lunas</span><b>{{ $paidCount }} /
-                    {{ $totalCount }}</b></div>
-            <div><span class="small">Pembayaran
-                    terakhir</span><b>{{ $latest?->paid_on->translatedFormat('j F Y') ?? 'Belum ada' }}</b>
-            </div>
-            <div><span class="small">Periode cicilan terakhir
-                    dibayar</span><b>{{ $latest?->installment->due_on->translatedFormat('F Y') ?? '—' }}</b>
-            </div>
+    @php
+        $financingCost = $debt->principal === null ? null : (int) $debt->total - (int) $debt->principal;
+        $financingRate = $debt->principal > 0 ? $financingCost / $debt->principal * 100 : null;
+    @endphp
+    <section class="panel financing-detail">
+        <div class="financing-hero">
+            <span>Sisa hutang</span>
+            <strong>@rupiah($balance)</strong>
+            <progress max="{{ max(1, $totalCount) }}" value="{{ $paidCount }}"
+                aria-label="Progres pelunasan"></progress>
+            <div class="split"><span>{{ $paidCount }} dari {{ $totalCount }} cicilan lunas</span>
+                <span>{{ $totalCount ? round($paidCount / $totalCount * 100) : 0 }}%</span></div>
         </div>
-    </div>
+        <div class="financing-grid">
+            <div><span>Nilai transaksi / plafond</span><b>{{ $debt->principal === null ? 'Belum diketahui' : 'Rp'.number_format($debt->principal, 0, ',', '.') }}</b></div>
+            <div><span>Total seluruh cicilan</span><b>@rupiah($debt->total)</b></div>
+            <div><span>Cicilan per bulan</span><b>{{ $debt->monthly_installment === null ? 'Lihat jadwal cicilan' : 'Rp'.number_format($debt->monthly_installment, 0, ',', '.') }}</b></div>
+            <div><span>Tenor</span><b>{{ $totalCount }} bulan</b></div>
+            <div><span>Total bunga / biaya</span><b>{{ $financingCost === null ? 'Belum diketahui' : 'Rp'.number_format($financingCost, 0, ',', '.') }}</b></div>
+            <div><span>Persentase bunga / biaya</span><b>{{ $financingRate === null ? 'Belum diketahui' : number_format($financingRate, 2, ',', '.').'%' }}</b></div>
+        </div>
+        <div class="financing-payments">
+            <h2>Informasi pembayaran</h2>
+            <dl class="financing-breakdown">
+                <div><dt>Total sudah dibayar</dt><dd>@rupiah($debt->total - $balance)</dd></div>
+                <div><dt>Pembayaran terakhir</dt><dd>{{ $latest?->paid_on->translatedFormat('j F Y') ?? 'Belum ada' }}</dd></div>
+                <div><dt>Periode cicilan terakhir dibayar</dt><dd>{{ $latest?->installment->due_on->translatedFormat('F Y') ?? '—' }}</dd></div>
+                <div><dt>Jatuh tempo berikutnya</dt><dd>{{ $nextDue?->due_on->translatedFormat('j F Y') ?? '—' }}</dd></div>
+            </dl>
+        </div>
+        @if ($debt->principal === null)
+            <p class="hint">Data lama: plafond tidak tercatat. Jadwal dan pembayaran asli tetap dipertahankan.</p>
+        @endif
+    </section>
     <div class="tabs"><a href="{{ route('debts.show', $debt) }}"
             class="{{ !$paidTab ? 'sel' : '' }}">Belum lunas ({{ $totalCount - $paidCount }})</a><a
             href="{{ route('debts.show', [$debt, 'tab' => 'riwayat']) }}"

@@ -73,9 +73,11 @@ class DebtController extends Controller
 
     public function store(Request $request, Ledger $ledger)
     {
-        $raw = (string) $request->input('total', '');
-        if (preg_match('/^(?:[0-9]+|[1-9][0-9]{0,2}(?:\.[0-9]{3})+)$/D', $raw)) {
-            $request->merge(['total' => str_replace('.', '', $raw)]);
+        foreach (['principal', 'monthly_installment'] as $field) {
+            $raw = $request->input($field);
+            if (is_string($raw) && preg_match('/^(?:[0-9]+|[1-9][0-9]{0,2}(?:\.[0-9]{3})+)$/D', $raw)) {
+                $request->merge([$field => str_replace('.', '', $raw)]);
+            }
         }
         $values = $request->validate([
             'name' => 'required|string|max:100',
@@ -84,7 +86,8 @@ class DebtController extends Controller
             'category_id' => 'required|integer|exists:categories,id',
             'debt_type_id' => 'required|integer|exists:debt_types,id',
             'count' => 'required|integer|min:1|max:360',
-            'total' => 'required|integer|min:1|max:999999999999|gte:count',
+            'principal' => 'required|integer|min:1|max:999999999999',
+            'monthly_installment' => 'required|integer|min:1|max:999999999999',
             'first_due' =>
                 'required|date_format:Y-m-d|after_or_equal:1900-01-01|before_or_equal:9900-12-31',
         ]);
@@ -103,6 +106,12 @@ class DebtController extends Controller
                     $field => 'Pilihan referensi tidak tersedia untuk akun Anda.',
                 ]);
             }
+        }
+        $total = (int) $values['monthly_installment'] * (int) $values['count'];
+        if ($total > 999999999999 || $total < (int) $values['principal']) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'monthly_installment' => 'Total cicilan harus minimal sebesar plafond dan maksimal Rp999.999.999.999.',
+            ]);
         }
         $values['creditor'] = \App\Services\References::visible('creditors')
             ->where('id', $values['creditor_id'])
@@ -141,6 +150,7 @@ class DebtController extends Controller
             'paidCount' => (clone $history)->count(),
             'totalCount' => $record->installments()->count(),
             'latest' => $latest,
+            'nextDue' => (clone $open)->reorder()->orderBy('due_on')->orderBy('number')->first(),
             'paidTab' => $paidTab,
             'rows' => $rows->paginate(\App\Services\References::pageSize())->withQueryString(),
         ]);

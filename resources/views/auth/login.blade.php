@@ -3,7 +3,7 @@
 @section('content')
     <section class="panel authbox">@include('partials.brand')
         <h1>Masuk ke akun</h1>
-        <p class="sub">Gunakan email dan password Lunasaku Anda.</p>
+        <p class="sub">Gunakan email dan password {{ config('app.name') }} Anda.</p>
         <form method="post" action="{{ route('login.store') }}">@csrf
             <label>Email<input type="email" name="email" autocomplete="username"
                     value="{{ old('email') }}" maxlength="254" required autofocus></label>

@@ -351,3 +351,31 @@
         @apply w-auto;
     }
 }
+
+/* Lunasku v1.2.0 financing */
+@layer components {
+    .financing-summary { @apply rounded-xl border border-slate-200 bg-slate-50 p-4; }
+    .financing-total { @apply block text-3xl text-violet-700 font-bold tabular-nums mt-1 break-words; }
+    .financing-breakdown { @apply grid gap-3 border-t border-slate-200 pt-3 mt-3; }
+    .financing-breakdown > div { @apply flex flex-wrap justify-between gap-x-4 gap-y-1; }
+    .financing-breakdown dt { @apply text-sm text-slate-600; }
+    .financing-breakdown dd { @apply font-semibold tabular-nums text-right; }
+    .finance-bar { @apply flex h-3 rounded-full overflow-hidden mt-4; }
+    .finance-bar[hidden], .finance-legend[hidden] { display: none; }
+    .finance-bar > span:first-child { @apply bg-violet-600; }
+    .finance-bar > span:last-child { @apply bg-amber-400; }
+    .finance-legend { @apply flex flex-wrap justify-between gap-2 text-xs text-slate-500 mt-2; }
+    .finance-legend > span { @apply inline-flex items-center gap-1.5; }
+    .finance-legend > span::before { content: ''; @apply size-2 rounded-sm bg-violet-600; }
+    .finance-legend > span:last-child::before { @apply bg-amber-400; }
+    .financing-detail { @apply grid gap-4; }
+    .financing-hero { @apply grid gap-2 rounded-xl bg-violet-800 text-white p-5; }
+    .financing-hero strong { @apply text-3xl font-bold tabular-nums break-words; }
+    .financing-hero span { @apply text-violet-100 text-sm; }
+    .financing-hero progress { @apply w-full h-2 rounded-full overflow-hidden; accent-color: #c4b5fd; }
+    .financing-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3; }
+    .financing-grid > div { @apply rounded-lg border border-slate-200 p-3 min-w-0; }
+    .financing-grid span { @apply block text-xs text-slate-500 mb-1; }
+    .financing-grid b { @apply text-lg tabular-nums break-words; }
+    .financing-payments { @apply rounded-xl border border-slate-200 p-4; }
+}

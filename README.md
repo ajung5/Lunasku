@@ -1,6 +1,6 @@
 # Lunasaku
 
-Aplikasi Laravel untuk mencatat hutang online maupun offline, membentuk jadwal cicilan bulanan, dan menyimpan riwayat pembayaran pribadi. Versi **1.1.0** menggunakan Blade dan Tailwind CSS 4.1.18 yang dikompilasi lokal. Panduan pembaruan tersedia di [UPGRADE_v1.1.0.md](UPGRADE_v1.1.0.md). Untuk membangun ulang tampilan, gunakan Node.js 20+ lalu jalankan `npm ci && npm run build`.
+Aplikasi Laravel untuk mencatat hutang online maupun offline, membentuk jadwal cicilan bulanan, dan menyimpan riwayat pembayaran pribadi. Versi **1.2.0** menggunakan Blade dan Tailwind CSS 4.1.18 yang dikompilasi lokal. Panduan pembaruan tersedia di [UPGRADE_v1.1.0.md](UPGRADE_v1.1.0.md). Untuk membangun ulang tampilan, gunakan Node.js 20+ lalu jalankan `npm ci && npm run build`.
 
 ## Jalankan di macOS atau Linux
 
@@ -21,7 +21,7 @@ Buka **http://127.0.0.1:8000** lalu masuk dengan email dan password yang Anda te
 ## Alur penggunaan
 
 1. Masuk sebagai Admin. Buka **Pengguna → Tambah pengguna**, isi nama dan email. Salin password sementara dari halaman hasil dan berikan secara pribadi kepada pemilik akun.
-2. Masuk sebagai User. Ganti password sementara, buka **Tambah hutang**, masukkan jumlah tagihan seluruh cicilan, jumlah bulan, dan jatuh tempo pertama. Kategori mengelompokkan tujuan penggunaan. Jenis menjelaskan fasilitas pembiayaan. Sumber membedakan Online dan Offline.
+2. Masuk sebagai User. Ganti password sementara, buka **Tambah hutang**, pilih platform, masukkan plafond, nominal cicilan per bulan, tenor, dan jatuh tempo pertama. Kategori mengelompokkan tujuan penggunaan. Jenis menjelaskan fasilitas pembiayaan. Sumber membedakan Online dan Offline.
 3. Cari hutang lewat **Master hutang**. Klik namanya, pilih **Catat bayar**, tentukan tanggal bayar aktual, lalu simpan. Cicilan yang selesai masuk ke tab **Riwayat pembayaran**. Master hutang yang sudah lunas tetap bisa dicari.
 4. Untuk reset, Admin membuka **Pengguna → Reset password**, memeriksa nama penerima, lalu mengonfirmasi. Password sementara yang baru berlaku 24 jam. Password sebelumnya langsung diganti dan aplikasi menolak sesi lama pada permintaan berikutnya.
 5. Untuk mencatat hutang yang sudah berjalan, isi tanggal awal sesuai kontrak dan catat pembayaran terdahulu menggunakan tanggal transaksi masing-masing.
@@ -37,8 +37,8 @@ Akun Admin tambahan dibuat dari terminal server melalui `php artisan lunasaku:ad
 
 ## Aturan perhitungan
 
-- Nominal berupa rupiah bulat. Saldo adalah jumlah cicilan yang masih terbuka. Satu pembayaran melunasi satu cicilan penuh. Total yang dimasukkan mencakup bunga atau biaya yang telah disepakati.
-- Jika pembagian total menyisakan rupiah, selisih dibagikan satu rupiah mulai cicilan pertama. Contoh Rp1.000.000 dibagi tiga menghasilkan Rp333.334, Rp333.333, dan Rp333.333.
+- Nominal berupa rupiah bulat. Saldo adalah jumlah cicilan yang masih terbuka. Satu pembayaran melunasi satu cicilan penuh. Total dihitung server dari nominal cicilan per bulan × tenor. Bunga/biaya = total − plafond; persentasenya terhadap plafond selama tenor, bukan suku bunga efektif tahunan.
+- Cicilan baru bernilai seragam dalam rupiah bulat. Contoh plafond Rp500.000, cicilan Rp216.666 dan tenor 3 menghasilkan total Rp649.998 dan bunga/biaya Rp149.998. Jadwal lama tidak berubah; plafond lama tetap tidak diketahui dan nominal bulanan hanya diisi jika seluruh cicilan seragam.
 - Jadwal mengikuti tanggal awal. Misalnya 31 Januari 2024 menghasilkan 29 Februari dan 31 Maret. Tahun tanpa 29 Februari menggunakan 28 Februari.
 - Setiap master, cicilan, dan pembayaran menggunakan ULID. Relasi pembayaran dengan cicilan memiliki indeks unik. Pengiriman formulir yang sama berulang menghasilkan satu pembayaran.
 - Pembayaran terakhir mengikuti tanggal transaksi terbaru. Jika tanggal transaksi sama, urutan ID pembayaran menjadi pembeda. Periode diambil dari jadwal cicilan yang dibayar. Pembayaran pada 29 November untuk cicilan 5 Desember menampilkan tanggal bayar 29 November dan periode Desember.
@@ -46,7 +46,11 @@ Akun Admin tambahan dibuat dari terminal server melalui `php artisan lunasaku:ad
 
 ## Versi dan footer
 
-Footer ditampilkan oleh layout global pada halaman masuk, ganti password, dashboard, dan halaman kerja kedua peran. Nilainya berasal dari `config('app.version')`. Atur `APP_VERSION=1.0.0` di `.env` (isi dengan angka versi, tanpa awalan v). Setelah mengubah versi pada server dengan cache konfigurasi, jalankan `php artisan config:cache`.
+Footer ditampilkan oleh layout global pada halaman masuk, ganti password, dashboard, dan halaman kerja kedua peran. Nilainya berasal dari `config('app.version')`. Atur `APP_NAME=Lunasku` dan `APP_VERSION=1.2.0` di `.env` (isi dengan angka versi, tanpa awalan v). Setelah mengubah versi pada server dengan cache konfigurasi, jalankan `php artisan config:cache`.
+
+## Upgrade ke 1.2.0
+
+Backup database, lalu jalankan `npm ci && npm run build`, `php artisan migrate`, dan `php artisan optimize:clear`. Jangan gunakan `migrate:fresh` pada database existing. Perbarui nama dan versi di `.env` sesuai kebutuhan.
 
 ## Pengujian
 

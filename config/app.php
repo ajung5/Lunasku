@@ -12,8 +12,8 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'LunasKU'),
-    'version' => env('APP_VERSION', '1.1.0'),
+    'name' => env('APP_NAME', 'Lunasku'),
+    'version' => env('APP_VERSION', '1.2.0'),
 
     /*
     |--------------------------------------------------------------------------

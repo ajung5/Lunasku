@@ -57,7 +57,7 @@ class LunasakuTest extends TestCase
     public function test_currency_input_and_payment_periods(): void
     {
         $u = User::factory()->create();
-        $d = $this->createDebt($u, ['total' => '1.000.000', 'count' => 1]);
+        $d = $this->createDebt($u, ['monthly_installment' => '1.000.000', 'count' => 1]);
         $this->assertEquals(1000000, $d->total);
         $i = $d->installments()->firstOrFail();
         $this->post(route('payments.store', [$d, $i]), [
@@ -79,8 +79,8 @@ class LunasakuTest extends TestCase
         $this->get(
             '/dashboard?period=custom&from=2024-03-01&to=2024-02-01',
         )->assertSessionHasErrors('to');
-        $this->post('/hutang', $this->payload(['total' => '1.00.000']))->assertSessionHasErrors(
-            'total',
+        $this->post('/hutang', $this->payload(['monthly_installment' => '1.00.000']))->assertSessionHasErrors(
+            'monthly_installment',
         );
     }
 
@@ -122,7 +122,8 @@ class LunasakuTest extends TestCase
                 'category_id' => DB::table('categories')->value('id'),
                 'debt_type_id' => DB::table('debt_types')->value('id'),
                 'count' => 3,
-                'total' => 1000000,
+                'principal' => 300000,
+                'monthly_installment' => 333333,
                 'first_due' => '2024-01-31',
             ],
             $override,
@@ -183,7 +184,7 @@ class LunasakuTest extends TestCase
         $u = User::factory()->create();
         $d = $this->createDebt($u, ['user_id' => 999]);
         $rows = $d->installments()->orderBy('number')->get();
-        $this->assertEquals([333334, 333333, 333333], $rows->pluck('amount')->all());
+        $this->assertEquals([333333, 333333, 333333], $rows->pluck('amount')->all());
         $this->assertSame(
             ['2024-01-31', '2024-02-29', '2024-03-31'],
             $rows->map(fn($i) => $i->due_on->toDateString())->all(),
@@ -195,7 +196,7 @@ class LunasakuTest extends TestCase
         $this->get(route('debts.index', ['q' => 'Tidak sesuai']))
             ->assertOk()
             ->assertDontSee('Laptop kerja');
-        $this->get(route('dashboard'))->assertOk()->assertSee('Rp1.000.000');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Rp999.999');
     }
 
     public function test_debt_validation_rejects_zero_installments_and_invalid_references(): void
@@ -205,8 +206,8 @@ class LunasakuTest extends TestCase
             ->assertSessionHasErrors(['count', 'category_id']);
         $this->post(
             '/hutang',
-            $this->payload(['count' => 3, 'total' => 2]),
-        )->assertSessionHasErrors('total');
+            $this->payload(['count' => 3, 'monthly_installment' => 2]),
+        )->assertSessionHasErrors('monthly_installment');
         $this->assertDatabaseCount('debts', 0);
     }
 
@@ -223,7 +224,7 @@ class LunasakuTest extends TestCase
         $this->get(route('debts.show', $d))
             ->assertOk()
             ->assertDontSee('CIC-' . $i->id)
-            ->assertSee('Rp666.667')
+            ->assertSee('Rp666.666')
             ->assertSee('Februari 2024')
             ->assertSee('25 Januari 2024');
         $this->get(route('debts.show', [$d, 'tab' => 'riwayat']))
@@ -288,7 +289,7 @@ class LunasakuTest extends TestCase
             ->assertOk()
             ->assertSee('Pengguna terdaftar')
             ->assertDontSee('Laptop kerja')
-            ->assertDontSee('Rp1.000.000');
+            ->assertDontSee('Rp999.999');
         $this->post('/admin/referensi/kategori', ['name' => 'Darurat'])->assertRedirect();
         $this->get('/referensi/kategori')->assertSee('Darurat');
         $this->get('/admin/pengguna')->assertOk()->assertSee($u->email);

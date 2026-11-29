@@ -78,7 +78,7 @@
     </section>
     <form class="panel search-card" method="get" action="{{ route('debts.index') }}"><label>Cari
             master hutang<input name="q" maxlength="120"
-                placeholder="Nama hutang atau pemberi pinjaman"></label><button
+                placeholder="Nama hutang atau platform"></label><button
             class="btn">Cari</button><a href="{{ route('debts.index') }}">Semua master hutang
             <x-icon name="arrow-right" /></a></form>
 @endsection

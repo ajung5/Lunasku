@@ -16,7 +16,7 @@
                 @endif
             @endforeach
             <label>Cari master hutang<input name="q" maxlength="120" value="{{ request('q') }}"
-                    placeholder="Nama, pemberi pinjaman, atau ID"></label>
+                    placeholder="Nama, platform, atau ID"></label>
             <label>Status<select name="status">
                     <option value="">Semua status</option>
                     <option value="aktif" @selected(request('status') === 'aktif')>Aktif</option>

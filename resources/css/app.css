@@ -379,3 +379,35 @@
     .financing-grid b { @apply text-lg tabular-nums break-words; }
     .financing-payments { @apply rounded-xl border border-slate-200 p-4; }
 }
+
+/* Lunasku dashboard donut composition */
+@layer components {
+    .debt-composition { @apply min-w-0; }
+    .debt-donut-stage { @apply relative mx-auto my-4 w-full max-w-[280px] aspect-square; }
+    .debt-donut-svg { @apply block w-full h-full; }
+    .debt-donut-segment { @apply cursor-pointer transition-opacity duration-150; pointer-events: stroke; }
+    .debt-donut-segment.is-muted { @apply opacity-20; }
+    .debt-donut-segment.is-active { stroke-width: 44; }
+    .debt-donut-center { @apply absolute inset-[21%] flex flex-col items-center justify-center text-center gap-1 pointer-events-none; }
+    .debt-donut-center > span, .debt-donut-center > small { @apply text-xs text-slate-500 leading-tight max-w-full break-words; }
+    .debt-donut-center > strong { @apply block max-w-full text-lg font-bold text-slate-800 tabular-nums leading-tight; overflow-wrap: anywhere; font-size: clamp(0.8rem, 4vw, 1.15rem); }
+    .debt-donut-legend { @apply w-full min-w-0; }
+    .debt-donut-head, .debt-donut-row, .debt-donut-total { @apply grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 sm:gap-x-3 px-2 py-3 text-xs; }
+    .debt-donut-head { @apply text-slate-500 border-b border-slate-200; }
+    .debt-donut-row { @apply w-full text-left border-b border-slate-100 rounded-md hover:bg-violet-50; }
+    .debt-donut-row.is-active { @apply bg-violet-50 text-violet-800; }
+    .debt-donut-row.is-muted .debt-donut-swatch { @apply opacity-40; }
+    .debt-donut-category { @apply flex items-start gap-2 min-w-0; overflow-wrap: anywhere; }
+    .debt-donut-swatch { @apply inline-block size-3 rounded-sm shrink-0 mt-0.5; }
+    .debt-donut-value, .debt-donut-share { @apply font-semibold tabular-nums text-right; overflow-wrap: anywhere; }
+    .debt-donut-head > :not(:first-child), .debt-donut-total > :not(:first-child) { @apply text-right; }
+    .debt-donut-total { @apply font-semibold tabular-nums; overflow-wrap: anywhere; }
+    .debt-donut-reset { @apply mx-auto mt-4; }
+    .debt-donut-reset[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+        .debt-donut-segment { transition: none; }
+    }
+    @media (max-width: 380px) {
+        .debt-donut-head, .debt-donut-row, .debt-donut-total { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+    }
+}

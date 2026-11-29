@@ -62,15 +62,84 @@
             @empty<p class="empty">Belum ada cicilan yang perlu dibayar.</p>
             @endforelse
         </div>
-        <div class="panel">
-            <h2>Komposisi sisa hutang</h2>
-            @forelse($breakdown as $row)
-                <div class="split spaced"><span>{{ $row->name }}</span><b>@rupiah($row->balance)</b>
-                </div><progress class="bar" value="{{ $row->balance }}" max="{{ $balance }}"
-                    aria-label="{{ $row->name }}"></progress>
-            @empty<p class="empty">Saldo hutang Anda Rp0.</p>
-            @endforelse
-        </div>
+        <section class="panel debt-composition" data-debt-donut aria-labelledby="debt-composition-title">
+            <h2 id="debt-composition-title">Komposisi sisa hutang</h2>
+            <p class="sub">Distribusi saldo belum lunas berdasarkan kategori.</p>
+            @php
+                $segments = $breakdown->filter(fn ($row) => $row->balance > 0)->values();
+                $chartTotal = $segments->sum('balance');
+                $palette = ['#7c3aed', '#0d9488', '#f59e0b', '#64748b', '#2563eb', '#db2777', '#16a34a', '#ea580c'];
+                $offset = 0;
+                $segments = $segments->map(function ($row, $index) use ($chartTotal, $palette, &$offset) {
+                    $percent = $row->balance / $chartTotal * 100;
+                    $segment = [
+                        'name' => $row->name,
+                        'balance' => $row->balance,
+                        'percent' => $percent,
+                        'offset' => $offset,
+                        'color' => $palette[$index] ?? ('hsl(' . (($index * 137) % 360) . ', 65%, 43%)'),
+                        'label' => $percent < 0.01 ? '<0,01%' : number_format($percent, 2, ',', '.') . '%',
+                    ];
+                    $offset += $percent;
+                    return $segment;
+                });
+                $categoryLabel = $segments->count() . ' kategori hutang';
+            @endphp
+            <div class="debt-donut-stage" data-donut-stage>
+                <svg class="debt-donut-svg" viewBox="0 0 280 280" role="img"
+                    aria-labelledby="debt-donut-svg-title">
+                    <title id="debt-donut-svg-title">Komposisi sisa hutang berdasarkan kategori</title>
+                    <circle cx="140" cy="140" r="108" fill="none" stroke="#e2e8f0" stroke-width="38" />
+                    @foreach ($segments as $index => $segment)
+                        @php
+                            $dash = number_format($segment['percent'], 12, '.', '');
+                            $gap = number_format(max(0, 100 - $segment['percent']), 12, '.', '');
+                            $dashOffset = number_format(-$segment['offset'], 12, '.', '');
+                        @endphp
+                        <circle class="debt-donut-segment" data-donut-segment="{{ $index }}"
+                            cx="140" cy="140" r="108" fill="none" pathLength="100"
+                            stroke="{{ $segment['color'] }}" stroke-width="38"
+                            stroke-dasharray="{{ $dash }} {{ $gap }}" stroke-dashoffset="{{ $dashOffset }}"
+                            transform="rotate(-90 140 140)">
+                            <title>{{ $segment['name'] }}: @rupiah($segment['balance']) ({{ $segment['label'] }})</title>
+                        </circle>
+                    @endforeach
+                </svg>
+                <div class="debt-donut-center" data-donut-center aria-live="polite" aria-atomic="true">
+                    <span data-donut-name>Total sisa hutang</span>
+                    <strong data-donut-amount>@rupiah($chartTotal)</strong>
+                    <small data-donut-description>{{ $categoryLabel }}</small>
+                </div>
+            </div>
+            @if ($segments->isEmpty())
+                <p class="empty">Saldo hutang Anda Rp0.</p>
+            @else
+                <div class="debt-donut-legend" aria-label="Rincian kategori hutang">
+                    <div class="debt-donut-head" aria-hidden="true">
+                        <span>Kategori</span><span>Sisa hutang</span><span>Proporsi</span>
+                    </div>
+                    @foreach ($segments as $index => $segment)
+                        <button type="button" class="debt-donut-row" data-donut-row="{{ $index }}"
+                            data-category="{{ $segment['name'] }}" data-amount="{{ $segment['balance'] }}"
+                            data-share="{{ $segment['label'] }}" aria-pressed="false">
+                            <span class="debt-donut-category">
+                                <span class="debt-donut-swatch" style="background-color: {{ $segment['color'] }}" aria-hidden="true"></span>
+                                <span>{{ $segment['name'] }}</span>
+                            </span>
+                            <span class="debt-donut-value">@rupiah($segment['balance'])</span>
+                            <span class="debt-donut-share">{{ $segment['label'] }}</span>
+                        </button>
+                    @endforeach
+                    <div class="debt-donut-total">
+                        <span>Total</span><strong>@rupiah($chartTotal)</strong><strong>100%</strong>
+                    </div>
+                </div>
+                <button type="button" class="btn debt-donut-reset" data-donut-reset hidden>
+                    Tampilkan semua kategori
+                </button>
+                <p class="hint">Arahkan kursor atau pilih kategori untuk melihat detail.</p>
+            @endif
+        </section>
     </section>
     <form class="panel search-card" method="get" action="{{ route('debts.index') }}"><label>Cari
             master hutang<input name="q" maxlength="120" placeholder="Nama hutang atau platform"></label><button

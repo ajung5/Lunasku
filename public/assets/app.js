@@ -55,3 +55,68 @@ document.querySelectorAll('[data-financing]').forEach((form) => {
     form.addEventListener('change', update);
     update();
 });
+
+// Lunasku dashboard donut composition
+document.querySelectorAll('[data-debt-donut]').forEach((chart) => {
+    const rows = Array.from(chart.querySelectorAll('[data-donut-row]'));
+    const arcs = Array.from(chart.querySelectorAll('[data-donut-segment]'));
+    const reset = chart.querySelector('[data-donut-reset]');
+    if (!rows.length || rows.length !== arcs.length || !reset) return;
+
+    const name = chart.querySelector('[data-donut-name]');
+    const amount = chart.querySelector('[data-donut-amount]');
+    const description = chart.querySelector('[data-donut-description]');
+    const initial = [name.textContent.trim(), amount.textContent.trim(), description.textContent.trim()];
+    let selected = null;
+    let hovered = null;
+    let focused = null;
+    reset.hidden = false;
+
+    const render = () => {
+        const active = hovered ?? focused ?? selected;
+        const row = active === null ? null : rows[active];
+        name.textContent = row ? row.dataset.category : initial[0];
+        amount.textContent = row ? row.querySelector('.debt-donut-value').textContent.trim() : initial[1];
+        description.textContent = row ? `${row.dataset.share} dari total hutang` : initial[2];
+        rows.forEach((item, i) => {
+            item.classList.toggle('is-active', i === active);
+            item.classList.toggle('is-muted', active !== null && i !== active);
+            item.setAttribute('aria-pressed', String(i === selected));
+            arcs[i].classList.toggle('is-active', i === active);
+            arcs[i].classList.toggle('is-muted', active !== null && i !== active);
+        });
+    };
+    const toggle = (i) => {
+        selected = selected === i ? null : i;
+        hovered = null;
+        focused = null;
+        render();
+    };
+    const clear = () => {
+        selected = null;
+        hovered = null;
+        focused = null;
+        render();
+    };
+    rows.forEach((row, i) => {
+        [row, arcs[i]].forEach((item) => {
+            item.addEventListener('pointerenter', (event) => {
+                if (event.pointerType === 'touch') return;
+                hovered = i;
+                render();
+            });
+            item.addEventListener('pointerleave', () => {
+                if (hovered === i) hovered = null;
+                render();
+            });
+            item.addEventListener('click', () => toggle(i));
+        });
+        row.addEventListener('focus', () => { focused = i; render(); });
+        row.addEventListener('blur', () => { if (focused === i) focused = null; render(); });
+    });
+    reset.addEventListener('click', clear);
+    chart.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') clear();
+    });
+    render();
+});

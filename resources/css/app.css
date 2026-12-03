@@ -436,7 +436,7 @@
         @apply grid gap-2 rounded-xl bg-violet-800 text-white p-5;
     }
     .financing-hero strong {
-        @apply text-3xl font-bold tabular-nums break-words;
+        @apply text-3xl font-bold tabular-nums wrap-break-word;
     }
     .financing-hero span {
         @apply text-violet-100 text-sm;
@@ -455,7 +455,7 @@
         @apply block text-xs text-slate-500 mb-1;
     }
     .financing-grid b {
-        @apply text-lg tabular-nums break-words;
+        @apply text-lg tabular-nums wrap-break-word;
     }
     .financing-payments {
         @apply rounded-xl border border-slate-200 p-4;
@@ -468,7 +468,7 @@
         @apply min-w-0;
     }
     .debt-donut-stage {
-        @apply relative mx-auto my-4 w-full max-w-[280px] aspect-square;
+        @apply relative mx-auto my-4 w-full max-w-70 aspect-square;
     }
     .debt-donut-svg {
         @apply block w-full h-full;
@@ -488,7 +488,7 @@
     }
     .debt-donut-center > span,
     .debt-donut-center > small {
-        @apply text-xs text-slate-500 leading-tight max-w-full break-words;
+        @apply text-xs text-slate-500 leading-tight max-w-full wrap-break-word;
     }
     .debt-donut-center > strong {
         @apply block max-w-full text-lg font-bold text-slate-800 tabular-nums leading-tight;

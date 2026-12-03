@@ -22,6 +22,13 @@ class LunasakuTest extends TestCase
         DB::table('creditors')->insert(['name' => 'Koperasi', 'user_id' => null]);
     }
 
+    private function postLogin(array $data)
+    {
+        config(['lunasku.captcha' => 'math']);
+        $this->get('/masuk')->assertOk();
+        return $this->post('/masuk', $data + ['captcha' => (string) session('lunasku.captcha.answer')]);
+    }
+
     private function asUser(User $user): static
     {
         return $this->actingAs($user->fresh())->withSession([
@@ -171,7 +178,7 @@ class LunasakuTest extends TestCase
         $this->get('/dashboard')->assertRedirect(route('login'));
         $this->get('/masuk')->assertOk()->assertSee('v1.2.3');
         $u = User::factory()->create();
-        $this->post('/masuk', ['email' => $u->email, 'password' => 'password'])->assertRedirect(
+        $this->postLogin(['email' => $u->email, 'password' => 'password'])->assertRedirect(
             route('dashboard'),
         );
         $this->get('/dashboard')->assertOk()->assertSee('Dashboard pribadi')->assertSee('v1.2.3');
@@ -334,11 +341,11 @@ class LunasakuTest extends TestCase
             ->withSession(['auth_version' => 1])
             ->get('/dashboard')
             ->assertRedirect(route('login'));
-        $this->post('/masuk', [
+        $this->postLogin([
             'email' => $u->email,
             'password' => 'password',
         ])->assertSessionHasErrors('email');
-        $this->post('/masuk', ['email' => $u->email, 'password' => $temp])->assertRedirect(
+        $this->postLogin(['email' => $u->email, 'password' => $temp])->assertRedirect(
             route('password.edit'),
         );
         $this->get('/hutang')->assertRedirect(route('password.edit'));
@@ -353,10 +360,10 @@ class LunasakuTest extends TestCase
             'password_confirmation' => $new,
         ])->assertRedirect(route('dashboard'));
         $this->post('/keluar');
-        $this->post('/masuk', ['email' => $u->email, 'password' => $temp])->assertSessionHasErrors(
+        $this->postLogin(['email' => $u->email, 'password' => $temp])->assertSessionHasErrors(
             'email',
         );
-        $this->post('/masuk', ['email' => $u->email, 'password' => $new])->assertRedirect(
+        $this->postLogin(['email' => $u->email, 'password' => $new])->assertRedirect(
             route('dashboard'),
         );
     }
@@ -364,7 +371,7 @@ class LunasakuTest extends TestCase
     public function test_expired_temporary_password_cannot_open_a_session(): void
     {
         $u = User::factory()->create(['temporary_until' => now()->subSecond()]);
-        $this->post('/masuk', [
+        $this->postLogin([
             'email' => $u->email,
             'password' => 'password',
         ])->assertSessionHasErrors('email');

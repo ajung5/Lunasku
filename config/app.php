@@ -13,7 +13,7 @@ return [
     */
 
     'name' => env('APP_NAME', 'Lunasku'),
-    'version' => env('APP_VERSION', '1.3.0'),
+    'version' => env('APP_VERSION', '1.4.0'),
 
     /*
     |--------------------------------------------------------------------------

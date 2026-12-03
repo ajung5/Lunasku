@@ -12,19 +12,19 @@
             @include('debts.partials.general', ['debt' => null])
             <h2 class="border-t border-slate-200 pt-4">Informasi pembiayaan</h2>
             <label>Nilai transaksi / plafond
-                <span class="money-field"><span>Rp</span><input name="principal" type="text" inputmode="numeric"
-                        data-rupiah maxlength="15" required value="{{ old('principal') }}" placeholder="500.000"></span>
+                <span class="money-field"><span>Rp</span><input name="principal" type="text" inputmode="numeric" data-rupiah
+                        maxlength="15" required value="{{ old('principal') }}" placeholder="500.000"></span>
                 <span class="hint">Nilai pokok sebelum bunga dan biaya tambahan.</span>
             </label>
             <div class="duo">
                 <label>Nominal cicilan per bulan
                     <span class="money-field"><span>Rp</span><input name="monthly_installment" type="text"
-                            inputmode="numeric" data-rupiah maxlength="15" required
-                            value="{{ old('monthly_installment') }}" placeholder="216.666"></span>
+                            inputmode="numeric" data-rupiah maxlength="15" required value="{{ old('monthly_installment') }}"
+                            placeholder="216.666"></span>
                 </label>
                 <label>Tenor
                     <span class="money-field"><input name="count" type="number" step="1" min="1"
-                            max="360" required value="{{ old('count', 1) }}"><span class="!pr-3">Bulan</span></span>
+                            max="360" required value="{{ old('count', 1) }}"><span class="pr-3!">Bulan</span></span>
                 </label>
             </div>
             <section class="financing-summary" aria-label="Ringkasan pembiayaan">

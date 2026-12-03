@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\LoginCaptcha;
+use App\Services\AccountRecovery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -11,8 +13,14 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function login(Request $request)
+    public function show(Request $request, LoginCaptcha $captcha)
     {
+        return response()->view('auth.login', $captcha->prepare($request))->header('Cache-Control', 'no-store, private');
+    }
+
+    public function login(Request $request, LoginCaptcha $captcha)
+    {
+        $captcha->verify($request);
         $input = $request->validate([
             'email' => 'required|email|max:254',
             'password' => 'required|string|max:255',
@@ -55,6 +63,7 @@ class AuthController extends Controller
             $user->temporary_until = null;
             $user->auth_version++;
             $user->save();
+            AccountRecovery::revoke($user);
             $request->session()->put('auth_version', (int) $user->auth_version);
         });
         $request->session()->regenerate();

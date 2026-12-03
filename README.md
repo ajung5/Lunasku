@@ -1,6 +1,6 @@
 # Lunasaku
 
-Aplikasi Laravel untuk mencatat hutang online maupun offline, membentuk jadwal cicilan bulanan, dan menyimpan riwayat pembayaran pribadi. Versi **1.3.0** menggunakan Blade dan Tailwind CSS 4.1.18 yang dikompilasi lokal. Panduan pembaruan tersedia di [UPGRADE_v1.1.0.md](UPGRADE_v1.1.0.md). Untuk membangun ulang tampilan, gunakan Node.js 20+ lalu jalankan `npm ci && npm run build`.
+Aplikasi Laravel untuk mencatat hutang online maupun offline, membentuk jadwal cicilan bulanan, dan menyimpan riwayat pembayaran pribadi. Versi **1.4.0** menggunakan Blade dan Tailwind CSS 4.1.18 yang dikompilasi lokal. Panduan pembaruan terbaru tersedia di [UPGRADE_v1.4.0.md](UPGRADE_v1.4.0.md). Untuk membangun ulang tampilan, gunakan Node.js 20+ lalu jalankan `npm ci && npm run build`.
 
 ## Jalankan di macOS atau Linux
 

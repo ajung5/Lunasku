@@ -24,7 +24,10 @@
         @apply outline-2 outline-offset-2 outline-violet-500;
     }
     h1 {
-        @apply text-3xl font-bold tracking-tight;
+        font-size: 1.875rem;
+        line-height: 2.25rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
     }
     h2 {
         @apply text-lg font-semibold;
@@ -58,7 +61,21 @@
 }
 @layer components {
     aside {
-        @apply fixed inset-y-0 left-0 hidden md:flex w-56 flex-col bg-white border-r border-slate-200 p-5;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        width: 14rem;
+        flex-direction: column;
+        background-color: #fff;
+        border-right: 1px solid #e2e8f0;
+        padding: 1.25rem;
+    }
+    @media (min-width: 768px) {
+        aside {
+            display: flex;
+        }
     }
     .brand {
         @apply flex items-center gap-2.5 text-2xl font-bold tracking-tight mb-8 text-slate-800;
@@ -318,7 +335,7 @@
         @apply w-full h-2 accent-violet-600;
     }
     .authbox {
-        @apply w-full sm:w-[440px] max-w-full p-7;
+        @apply w-full sm:w-110 max-w-full p-7;
     }
     .errors {
         @apply bg-red-50 border border-red-200 text-red-800 rounded-lg p-4 mb-4;
@@ -354,78 +371,230 @@
 
 /* Lunasku v1.2.0 financing */
 @layer components {
-    .financing-summary { @apply rounded-xl border border-slate-200 bg-slate-50 p-4; }
-    .financing-total { @apply block text-3xl text-violet-700 font-bold tabular-nums mt-1 break-words; }
-    .financing-breakdown { @apply grid gap-3 border-t border-slate-200 pt-3 mt-3; }
-    .financing-breakdown > div { @apply flex flex-wrap justify-between gap-x-4 gap-y-1; }
-    .financing-breakdown dt { @apply text-sm text-slate-600; }
-    .financing-breakdown dd { @apply font-semibold tabular-nums text-right; }
-    .finance-bar { @apply flex h-3 rounded-full overflow-hidden mt-4; }
-    .finance-bar[hidden], .finance-legend[hidden] { display: none; }
-    .finance-bar > span:first-child { @apply bg-violet-600; }
-    .finance-bar > span:last-child { @apply bg-amber-400; }
-    .finance-legend { @apply flex flex-wrap justify-between gap-2 text-xs text-slate-500 mt-2; }
-    .finance-legend > span { @apply inline-flex items-center gap-1.5; }
-    .finance-legend > span::before { content: ''; @apply size-2 rounded-sm bg-violet-600; }
-    .finance-legend > span:last-child::before { @apply bg-amber-400; }
-    .financing-detail { @apply grid gap-4; }
-    .financing-hero { @apply grid gap-2 rounded-xl bg-violet-800 text-white p-5; }
-    .financing-hero strong { @apply text-3xl font-bold tabular-nums break-words; }
-    .financing-hero span { @apply text-violet-100 text-sm; }
-    .financing-hero progress { @apply w-full h-2 rounded-full overflow-hidden; accent-color: #c4b5fd; }
-    .financing-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3; }
-    .financing-grid > div { @apply rounded-lg border border-slate-200 p-3 min-w-0; }
-    .financing-grid span { @apply block text-xs text-slate-500 mb-1; }
-    .financing-grid b { @apply text-lg tabular-nums break-words; }
-    .financing-payments { @apply rounded-xl border border-slate-200 p-4; }
+    .financing-summary {
+        @apply rounded-xl border border-slate-200 bg-slate-50 p-4;
+    }
+    .financing-total {
+        @apply block text-3xl text-violet-700 font-bold tabular-nums mt-1 break-words;
+    }
+    .financing-breakdown {
+        @apply grid gap-3 border-t border-slate-200 pt-3 mt-3;
+    }
+    .financing-breakdown > div {
+        @apply flex flex-wrap justify-between gap-x-4 gap-y-1;
+    }
+    .financing-breakdown dt {
+        @apply text-sm text-slate-600;
+    }
+    .financing-breakdown dd {
+        @apply font-semibold tabular-nums text-right;
+    }
+    .finance-bar {
+        @apply flex h-3 rounded-full overflow-hidden mt-4;
+    }
+    .finance-bar[hidden],
+    .finance-legend[hidden] {
+        display: none;
+    }
+    .finance-bar > span:first-child {
+        @apply bg-violet-600;
+    }
+    .finance-bar > span:last-child {
+        @apply bg-amber-400;
+    }
+    .finance-legend {
+        @apply flex flex-wrap justify-between gap-2 text-xs text-slate-500 mt-2;
+    }
+    .finance-legend > span {
+        @apply inline-flex items-center gap-1.5;
+    }
+    .finance-legend > span::before {
+        content: '';
+        @apply size-2 rounded-sm bg-violet-600;
+    }
+    .finance-legend > span:last-child::before {
+        @apply bg-amber-400;
+    }
+    .financing-detail {
+        @apply grid gap-4;
+    }
+    .financing-hero {
+        @apply grid gap-2 rounded-xl bg-violet-800 text-white p-5;
+    }
+    .financing-hero strong {
+        @apply text-3xl font-bold tabular-nums break-words;
+    }
+    .financing-hero span {
+        @apply text-violet-100 text-sm;
+    }
+    .financing-hero progress {
+        @apply w-full h-2 rounded-full overflow-hidden;
+        accent-color: #c4b5fd;
+    }
+    .financing-grid {
+        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3;
+    }
+    .financing-grid > div {
+        @apply rounded-lg border border-slate-200 p-3 min-w-0;
+    }
+    .financing-grid span {
+        @apply block text-xs text-slate-500 mb-1;
+    }
+    .financing-grid b {
+        @apply text-lg tabular-nums break-words;
+    }
+    .financing-payments {
+        @apply rounded-xl border border-slate-200 p-4;
+    }
 }
 
 /* Lunasku dashboard donut composition */
 @layer components {
-    .debt-composition { @apply min-w-0; }
-    .debt-donut-stage { @apply relative mx-auto my-4 w-full max-w-[280px] aspect-square; }
-    .debt-donut-svg { @apply block w-full h-full; }
-    .debt-donut-segment { @apply cursor-pointer transition-opacity duration-150; pointer-events: stroke; }
-    .debt-donut-segment.is-muted { @apply opacity-20; }
-    .debt-donut-segment.is-active { stroke-width: 44; }
-    .debt-donut-center { @apply absolute inset-[21%] flex flex-col items-center justify-center text-center gap-1 pointer-events-none; }
-    .debt-donut-center > span, .debt-donut-center > small { @apply text-xs text-slate-500 leading-tight max-w-full break-words; }
-    .debt-donut-center > strong { @apply block max-w-full text-lg font-bold text-slate-800 tabular-nums leading-tight; overflow-wrap: anywhere; font-size: clamp(0.8rem, 4vw, 1.15rem); }
-    .debt-donut-legend { @apply w-full min-w-0; }
-    .debt-donut-head, .debt-donut-row, .debt-donut-total { @apply grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 sm:gap-x-3 px-2 py-3 text-xs; }
-    .debt-donut-head { @apply text-slate-500 border-b border-slate-200; }
-    .debt-donut-row { @apply w-full text-left border-b border-slate-100 rounded-md hover:bg-violet-50; }
-    .debt-donut-row.is-active { @apply bg-violet-50 text-violet-800; }
-    .debt-donut-row.is-muted .debt-donut-swatch { @apply opacity-40; }
-    .debt-donut-category { @apply flex items-start gap-2 min-w-0; overflow-wrap: anywhere; }
-    .debt-donut-swatch { @apply inline-block size-3 rounded-sm shrink-0 mt-0.5; }
-    .debt-donut-value, .debt-donut-share { @apply font-semibold tabular-nums text-right; overflow-wrap: anywhere; }
-    .debt-donut-head > :not(:first-child), .debt-donut-total > :not(:first-child) { @apply text-right; }
-    .debt-donut-total { @apply font-semibold tabular-nums; overflow-wrap: anywhere; }
-    .debt-donut-reset { @apply mx-auto mt-4; }
-    .debt-donut-reset[hidden] { display: none; }
+    .debt-composition {
+        @apply min-w-0;
+    }
+    .debt-donut-stage {
+        @apply relative mx-auto my-4 w-full max-w-[280px] aspect-square;
+    }
+    .debt-donut-svg {
+        @apply block w-full h-full;
+    }
+    .debt-donut-segment {
+        @apply cursor-pointer transition-opacity duration-150;
+        pointer-events: stroke;
+    }
+    .debt-donut-segment.is-muted {
+        @apply opacity-20;
+    }
+    .debt-donut-segment.is-active {
+        stroke-width: 44;
+    }
+    .debt-donut-center {
+        @apply absolute inset-[21%] flex flex-col items-center justify-center text-center gap-1 pointer-events-none;
+    }
+    .debt-donut-center > span,
+    .debt-donut-center > small {
+        @apply text-xs text-slate-500 leading-tight max-w-full break-words;
+    }
+    .debt-donut-center > strong {
+        @apply block max-w-full text-lg font-bold text-slate-800 tabular-nums leading-tight;
+        overflow-wrap: anywhere;
+        font-size: clamp(0.8rem, 4vw, 1.15rem);
+    }
+    .debt-donut-legend {
+        @apply w-full min-w-0;
+    }
+    .debt-donut-head,
+    .debt-donut-row,
+    .debt-donut-total {
+        @apply grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 sm:gap-x-3 px-2 py-3 text-xs;
+    }
+    .debt-donut-head {
+        @apply text-slate-500 border-b border-slate-200;
+    }
+    .debt-donut-row {
+        @apply w-full text-left border-b border-slate-100 rounded-md hover:bg-violet-50;
+    }
+    .debt-donut-row.is-active {
+        @apply bg-violet-50 text-violet-800;
+    }
+    .debt-donut-row.is-muted .debt-donut-swatch {
+        @apply opacity-40;
+    }
+    .debt-donut-category {
+        @apply flex items-start gap-2 min-w-0;
+        overflow-wrap: anywhere;
+    }
+    .debt-donut-swatch {
+        @apply inline-block size-3 rounded-sm shrink-0 mt-0.5;
+    }
+    .debt-donut-value,
+    .debt-donut-share {
+        @apply font-semibold tabular-nums text-right;
+        overflow-wrap: anywhere;
+    }
+    .debt-donut-head > :not(:first-child),
+    .debt-donut-total > :not(:first-child) {
+        @apply text-right;
+    }
+    .debt-donut-total {
+        @apply font-semibold tabular-nums;
+        overflow-wrap: anywhere;
+    }
+    .debt-donut-reset {
+        @apply mx-auto mt-4;
+    }
+    .debt-donut-reset[hidden] {
+        display: none;
+    }
     @media (prefers-reduced-motion: reduce) {
-        .debt-donut-segment { transition: none; }
+        .debt-donut-segment {
+            transition: none;
+        }
     }
     @media (max-width: 380px) {
-        .debt-donut-head, .debt-donut-row, .debt-donut-total { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+        .debt-donut-head,
+        .debt-donut-row,
+        .debt-donut-total {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        }
     }
 }
 /* Lunasku v1.3.0 debt lifecycle */
 @layer components {
-    .lifecycle-actions { @apply flex flex-wrap items-center justify-end gap-2; }
-    .lifecycle-actions form { @apply m-0; }
-    .lifecycle-icon { @apply size-9 p-0; }
-    .lifecycle-danger { @apply border-red-200 text-red-700 hover:bg-red-50; }
-    .lifecycle-note { @apply rounded-lg border border-amber-200 bg-amber-50 text-amber-900 p-3 mt-4; }
-    .lifecycle-note p { @apply mt-1 text-xs; }
-    .lifecycle-check { @apply flex-row items-center gap-2; }
-    .lifecycle-check input { @apply size-4 shrink-0; }
-    .lifecycle-payment { @apply min-w-56 max-w-80 whitespace-normal; }
-    .lifecycle-payment form { @apply gap-3; }
-    .lifecycle-audit { @apply min-w-48 max-w-lg whitespace-normal; }
-    .lifecycle-audit pre { @apply text-xs font-mono bg-slate-50 p-2 my-2 rounded overflow-auto max-h-72 whitespace-pre-wrap break-all; }
-    textarea { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal text-slate-800; }
-    textarea:focus-visible { @apply outline-2 outline-offset-2 outline-violet-500; }
-    [data-lifecycle-schedule][hidden], [data-edit-warning][hidden] { display: none; }
+    .lifecycle-actions {
+        @apply flex flex-wrap items-center justify-end gap-2;
+    }
+    .lifecycle-actions form {
+        @apply m-0;
+    }
+    .lifecycle-icon {
+        @apply size-9 p-0;
+    }
+    .lifecycle-danger {
+        @apply border-red-200 text-red-700 hover:bg-red-50;
+    }
+    .lifecycle-note {
+        @apply rounded-lg border border-amber-200 bg-amber-50 text-amber-900 p-3 mt-4;
+    }
+    .lifecycle-note p {
+        @apply mt-1 text-xs;
+    }
+    .lifecycle-check {
+        @apply flex-row items-center gap-2;
+    }
+    .lifecycle-check input {
+        @apply size-4 shrink-0;
+    }
+    .lifecycle-payment {
+        @apply min-w-56 max-w-80 whitespace-normal;
+    }
+    .lifecycle-payment form {
+        @apply gap-3;
+    }
+    .lifecycle-audit {
+        @apply min-w-48 max-w-lg whitespace-normal;
+    }
+    .lifecycle-audit pre {
+        @apply text-xs font-mono bg-slate-50 p-2 my-2 rounded overflow-auto max-h-72 whitespace-pre-wrap break-all;
+    }
+    textarea {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.5rem;
+        background-color: #fff;
+        padding: 0.625rem 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 400;
+        color: #1e293b;
+    }
+    textarea:focus-visible {
+        outline: 2px solid #8b5cf6;
+        outline-offset: 2px;
+    }
+    [data-lifecycle-schedule][hidden],
+    [data-edit-warning][hidden] {
+        display: none;
+    }
 }

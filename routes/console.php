@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 
 Artisan::command('lunasaku:admin', function () {
@@ -34,3 +35,6 @@ Artisan::command('lunasaku:admin', function () {
 
     return 0;
 })->purpose('Buat akun Admin melalui terminal server');
+
+Schedule::command('lunasku:remind')->hourly()->between('08:00', '22:00')
+    ->timezone('Asia/Jakarta')->withoutOverlapping(60);

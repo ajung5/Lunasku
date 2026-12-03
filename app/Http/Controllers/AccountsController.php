@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AccountRecovery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,7 @@ class AccountsController extends Controller
         $user->temporary_until = now()->addDay();
         $user->auth_version = (int) $user->auth_version + 1;
         $user->save();
+        AccountRecovery::revoke($user);
 
         return redirect()->route('admin.credentials')->with(
             'issued',

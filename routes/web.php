@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PasswordRecoveryController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DebtController;
@@ -12,10 +13,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
 Route::middleware('guest')->group(function () {
-    Route::view('/masuk', 'auth.login')->name('login');
+    Route::get('/masuk', [AuthController::class, 'show'])->name('login');
     Route::post('/masuk', [AuthController::class, 'login'])
         ->middleware('throttle:login')
         ->name('login.store');
+    Route::get('/lupa-password', [PasswordRecoveryController::class, 'requestForm'])->name('password.request');
+    Route::post('/lupa-password', [PasswordRecoveryController::class, 'send'])->middleware('throttle:login')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordRecoveryController::class, 'resetForm'])->middleware('throttle:30,1')->name('password.reset');
+    Route::post('/reset-password', [PasswordRecoveryController::class, 'reset'])->middleware('throttle:login')->name('password.reset.store');
 });
 Route::middleware(['auth', CurrentSession::class])->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');

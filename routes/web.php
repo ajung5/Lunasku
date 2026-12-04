@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasswordRecoveryController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DebtController;
@@ -30,6 +31,14 @@ Route::middleware(['auth', CurrentSession::class])->group(function () {
     )->name('password.edit');
     Route::post('/password', [AuthController::class, 'change'])->name('password.update');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profil/email/verifikasi', [ProfileController::class, 'confirmForm'])->name('profile.email.confirm');
+    Route::middleware('throttle:profile-write')->group(function () {
+        Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
+        Route::post('/profil/email', [ProfileController::class, 'requestEmail'])->middleware('throttle:profile-email')->name('profile.email.request');
+        Route::post('/profil/email/verifikasi', [ProfileController::class, 'confirmEmail'])->name('profile.email.verify');
+        Route::patch('/profil/password', [ProfileController::class, 'changePassword'])->name('profile.password.update');
+    });
     Route::get('/referensi/{kind}', [CatalogController::class, 'index'])
         ->whereIn('kind', ['kategori', 'jenis', 'pemberi'])
         ->name('catalog');

@@ -16,6 +16,14 @@ class AppServiceProvider extends ServiceProvider
             'rupiah',
             fn($value) => "<?php echo 'Rp'.number_format((int) ($value), 0, ',', '.'); ?>",
         );
+        RateLimiter::for('profile-write', fn (Request $r) => [
+            Limit::perMinute(6)->by('profile-minute:'.$r->user()->id),
+            Limit::perHour(30)->by('profile-hour:'.$r->user()->id),
+        ]);
+        RateLimiter::for('profile-email', fn (Request $r) => [
+            Limit::perMinutes(15, 3)->by('profile-email-window:'.$r->user()->id),
+            Limit::perDay(12)->by('profile-email-day:'.$r->user()->id),
+        ]);
         RateLimiter::for(
             'login',
             fn(Request $r) => [

@@ -196,32 +196,84 @@ class DebtLifecycleController extends Controller
 
     public function correctPayment(Request $request, string $debt, string $installment, string $payment)
     {
-        $values = $request->validate(['paid_on' => 'required|date_format:Y-m-d|after_or_equal:1900-01-01|before_or_equal:today', 'reason' => 'required|string|max:500']);
-        DB::transaction(function () use ($request, $debt, $installment, $payment, $values) {
-            $record = Lifecycle::locked($request->user(), $debt);
-            Lifecycle::active($record);
-            $item = $record->installments()->lockForUpdate()->findOrFail($installment);
-            $entry = $item->payment()->whereKey($payment)->lockForUpdate()->firstOrFail();
-            $before = Lifecycle::paymentState($item, $entry);
-            $entry->update(['paid_on' => $values['paid_on']]);
-            $after = Lifecycle::paymentState($item, $entry);
-            if ($before !== $after) Lifecycle::record($record, 'payment_corrected', $before, $after, $values['reason']);
-        }, 3);
-        return to_route('debts.show', [$debt, 'tab' => 'riwayat'])->with('status', 'Tanggal pembayaran dikoreksi.');
+        try {
+            $values = $request->validate(['paid_on' => 'required|date_format:Y-m-d|after_or_equal:1900-01-01|before_or_equal:today', 'reason' => 'required|string|max:500']);
+            DB::transaction(function () use ($request, $debt, $installment, $payment, $values) {
+                $record = Lifecycle::locked($request->user(), $debt);
+                Lifecycle::active($record);
+                $item = $record->installments()->lockForUpdate()->findOrFail($installment);
+                $entry = $item->payment()->whereKey($payment)->lockForUpdate()->firstOrFail();
+                $before = Lifecycle::paymentState($item, $entry);
+                $entry->update(['paid_on' => $values['paid_on']]);
+                $after = Lifecycle::paymentState($item, $entry);
+                if ($before !== $after) Lifecycle::record($record, 'payment_corrected', $before, $after, $values['reason']);
+            }, 3);
+        } catch (\Illuminate\Validation\ValidationException $exception) {
+            $this->rememberPaymentRetry($request, 'payment-correct-'.$payment);
+            throw $exception;
+        }
+        return $this->paymentReturn($request, $debt, true)->with('status', 'Tanggal pembayaran dikoreksi.');
     }
 
     public function cancelPayment(Request $request, string $debt, string $installment, string $payment)
     {
-        $values = $request->validate(['confirm' => 'accepted', 'reason' => 'required|string|max:500']);
-        DB::transaction(function () use ($request, $debt, $installment, $payment, $values) {
-            $record = Lifecycle::locked($request->user(), $debt);
-            Lifecycle::active($record);
-            $item = $record->installments()->lockForUpdate()->findOrFail($installment);
-            $entry = $item->payment()->whereKey($payment)->lockForUpdate()->firstOrFail();
-            Lifecycle::record($record, 'payment_cancelled', Lifecycle::paymentState($item, $entry), null, $values['reason']);
-            $entry->delete();
-        }, 3);
-        return to_route('debts.show', $debt)->with('status', 'Pencatatan pembayaran dibatalkan. Cicilan kembali belum lunas.');
+        try {
+            $values = $request->validate(['confirm' => 'accepted', 'reason' => 'required|string|max:500']);
+            DB::transaction(function () use ($request, $debt, $installment, $payment, $values) {
+                $record = Lifecycle::locked($request->user(), $debt);
+                Lifecycle::active($record);
+                $item = $record->installments()->lockForUpdate()->findOrFail($installment);
+                $entry = $item->payment()->whereKey($payment)->lockForUpdate()->firstOrFail();
+                Lifecycle::record($record, 'payment_cancelled', Lifecycle::paymentState($item, $entry), null, $values['reason']);
+                $entry->delete();
+            }, 3);
+        } catch (\Illuminate\Validation\ValidationException $exception) {
+            $this->rememberPaymentRetry($request, 'payment-cancel-'.$payment);
+            throw $exception;
+        }
+        return $this->paymentReturn($request, $debt, false)->with('status', 'Pencatatan pembayaran dibatalkan. Cicilan kembali belum lunas.');
+    }
+
+    /** Flash the specific dialog and safe form fields on an HTML validation failure. */
+    private function rememberPaymentRetry(Request $request, string $modal): void
+    {
+        if ($request->expectsJson() || !$request->hasSession()) {
+            return;
+        }
+
+        $reason = $request->input('reason');
+        $paidOn = $request->input('paid_on');
+        $request->session()->flash('workspace.payment_retry', [
+            'modal' => $modal,
+            'reason' => is_string($reason) ? mb_substr($reason, 0, 500) : '',
+            'paid_on' => is_string($paidOn) ? mb_substr($paidOn, 0, 32) : null,
+            'confirm' => $request->boolean('confirm'),
+        ]);
+    }
+
+    /** Return only to known internal routes; never trust a submitted URL. */
+    private function paymentReturn(Request $request, string $debt, bool $corrected)
+    {
+        if ($request->input('return_to') !== 'history') {
+            return $corrected ? to_route('debts.show', [$debt, 'tab' => 'riwayat']) : to_route('debts.show', $debt);
+        }
+
+        $query = [];
+        foreach ([
+            'sort' => ['debt', 'number', 'due_on', 'amount', 'paid_on'],
+            'direction' => ['asc', 'desc'],
+            'per_page' => ['10', '25', '50', '100'],
+        ] as $key => $allowed) {
+            $value = $request->input('history_'.$key);
+            if (is_scalar($value) && in_array((string) $value, $allowed, true)) {
+                $query[$key] = (string) $value;
+            }
+        }
+        $page = $request->input('history_page');
+        if (is_scalar($page) && filter_var($page, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 1000000]]) !== false) {
+            $query['page'] = (int) $page;
+        }
+        return to_route('history', $query);
     }
 
     public function audit(Request $request)

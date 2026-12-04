@@ -8,6 +8,8 @@
     <script src="{{ asset('assets/theme-init.js') }}?v={{ filemtime(public_path('assets/theme-init.js')) }}"></script>
     <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ filemtime(public_path('assets/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/theme.css') }}?v={{ filemtime(public_path('assets/theme.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/workspace.css') }}?v={{ filemtime(public_path('assets/workspace.css')) }}">
+    <script src="{{ asset('assets/workspace.js') }}?v={{ filemtime(public_path('assets/workspace.js')) }}" defer></script>
     <script src="{{ asset('assets/theme.js') }}?v={{ filemtime(public_path('assets/theme.js')) }}" defer></script>
     @if (($mode ?? null) === 'turnstile' && ($ready ?? false))
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=lunaskuTurnstileReady&render=explicit" defer></script>
@@ -18,23 +20,24 @@
 <body>
     @php($workspace = auth()->check() && !auth()->user()->temporary_until)
     @if ($workspace)
-        <aside>
+        <aside id="workspace-sidebar" class="workspace-sidebar">
             @include('partials.brand')
             <nav aria-label="Menu utama">@include('partials.nav')</nav>
-            <div class="account"><span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
-                <div>
-                    <b>{{ auth()->user()->name }}</b><small>{{ ucfirst(auth()->user()->role) }}</small>
-                </div>
-            </div>
+            @include('partials.workspace-account')
         </aside>
     @endif
-    <div class="shell {{ $workspace ? '' : 'guest' }}">
+    <div class="shell {{ $workspace ? 'workspace-shell' : 'guest' }}">
         @if ($workspace)
             <header class="top">
                 <details class="mobile-nav">
                     <summary><x-icon name="menu" /> Menu</summary>
-                    <nav>@include('partials.nav')</nav>
+                    <nav aria-label="Menu mobile">@include('partials.nav')
+                        @include('partials.workspace-account', ['mobile' => true])
+                    </nav>
                 </details>
+                <button type="button" class="workspace-collapse" data-sidebar-toggle aria-controls="workspace-sidebar" aria-expanded="true" aria-label="Ciutkan sidebar" title="Ciutkan sidebar">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/></svg>
+                </button>
                 <span class="breadcrumb">Ruang kerja {{ ucfirst(auth()->user()->role) }} /
                     <strong>@yield('title')</strong></span>
                 <div class="top-actions">
